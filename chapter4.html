@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 4: Vector Algebra — 3D &amp; Conceptual Article</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-left: 4px solid #4f46e5;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Chapter 4</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Vector Algebra (ဗက်တာ အက္ခရာသင်္ချာ)</h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
+        <a href="#sec-3d-vec" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">1. 3D Vector &amp; Cross Lab</a>
+        <a href="#sec-basics" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">2. Unit &amp; Parallel</a>
+        <a href="#sec-products" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">3. Dot vs Cross</a>
+        <a href="#sec-lineplane" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">4. Lines &amp; Planes</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+    <!-- Hero Intro -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/30">G-12 Maths • Pages 8–14</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/30">3D Vector &amp; Area Visualizer</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+        ပမာဏနှင့် ဦးတည်ချက်ရှိသော 3D ဗက်တာများ
+      </h2>
+      <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-3xl">
+        ဗက်တာများသည် 3D ဟင်းလင်းပြင်တွင် အရွယ်အစား (Magnitude) နှင့် ဦးတည်ချက် (Direction) နှစ်ခုလုံးကို ကိုယ်စားပြုပါသည်။ Scalar (Dot) Product သည် ထောင့်နှင့် ထောင့်မှန်စစ်ဆေးရန် အသုံးဝင်ပြီး Vector (Cross) Product သည် ဗက်တာနှစ်ခုလုံးကို ထောင့်မှန်ကျသော ဗက်တာအသစ်နှင့် Parallelogram ဧရိယာကို ရှာဖွေပေးပါသည်။
+      </p>
+    </section>
+
+    <!-- Section 1: 3D Vector, Dot & Cross Product Lab -->
+    <section id="sec-3d-vec" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 1 • 3D Interactive Lab</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">3D Vector Addition, Cross Product (a × b) နှင့် Parallelogram Area</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <!-- 3D Viewport -->
+        <div class="lg:col-span-2 relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 h-80 sm:h-96">
+          <div id="vec-3d" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Drag to Rotate 3D • Scroll to Zoom
+          </div>
+          <div class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-slate-200 text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Indigo: a | Emerald: b | Red: a × b | Gold: Area
+          </div>
+        </div>
+
+        <!-- Sliders & Live Readout -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-3 text-xs">
+          <div class="space-y-2.5">
+            <div class="font-bold text-slate-900 text-sm">a နှင့် b တန်ဖိုးများ ချိန်ညှိရန်</div>
+            <div class="grid grid-cols-3 gap-2">
+              <label>a_x <input id="ax" type="number" min="-3" max="3" step="1" value="2" class="w-full mt-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+              <label>a_y <input id="ay" type="number" min="-3" max="3" step="1" value="0" class="w-full mt-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+              <label>a_z <input id="az" type="number" min="-3" max="3" step="1" value="1" class="w-full mt-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+              <label>b_x <input id="bx" type="number" min="-3" max="3" step="1" value="0" class="w-full mt-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+              <label>b_y <input id="by" type="number" min="-3" max="3" step="1" value="2" class="w-full mt-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+              <label>b_z <input id="bz" type="number" min="-3" max="3" step="1" value="1" class="w-full mt-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+            </div>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="chk-cross" type="checkbox" checked class="accent-rose-600" />
+                <span>Show a × b &amp; Area</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="chk-add" type="checkbox" class="accent-sky-500" />
+                <span>Show a + b</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="vec-readout" class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5 font-mono text-[11px] sm:text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Unit Vectors, Parallel & Collinear -->
+    <section id="sec-basics" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 2 • Pages 8–10</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Position Vector, Unit Vector နှင့် Collinear Points</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div class="formula-box p-4 rounded-xl space-y-1.5">
+          <div class="font-bold text-indigo-950">Position &amp; Magnitude</div>
+          <div class="font-mono">p = aî + bĵ + ck̂</div>
+          <div class="font-mono font-bold text-indigo-700">|p| = √(a² + b² + c²)</div>
+          <div class="font-mono text-xs text-slate-600">AB = OB - OA</div>
+        </div>
+
+        <div class="formula-box p-4 rounded-xl space-y-1.5">
+          <div class="font-bold text-indigo-950">Unit Vector &amp; Parallel</div>
+          <div class="font-mono font-bold text-indigo-700">â = a / |a|</div>
+          <div class="text-xs text-slate-700">အပြိုင်ဖြစ်နေတဲ့ vector နှစ်ခုကို ညီမျှခြင်းပုံစံ ပြောင်းချင်ရင် scalar (k) နဲ့ မြှောက်: <code class="font-mono font-semibold">a = k b</code></div>
+        </div>
+
+        <div class="formula-box p-4 rounded-xl space-y-1.5">
+          <div class="font-bold text-indigo-950">Collinear &amp; Midpoint</div>
+          <div class="font-mono font-bold text-indigo-700">AB = k BC</div>
+          <div class="text-xs text-slate-700">P သည် AB ၏ Midpoint ဖြစ်လျှင်: <code class="font-mono">OP = ½(OA + OB)</code></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Dot vs Cross Product & Down-Up Diagram -->
+    <section id="sec-products" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 3 • Pages 11–13</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Scalar (Dot) Product vs Vector (Cross) Product</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <div class="space-y-3 text-xs sm:text-sm text-slate-700">
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1">
+            <div class="font-bold text-indigo-950">Dot Product (ရလဒ် = ကိန်းဂဏန်း Scalar)</div>
+            <div class="font-mono">a · b = x₁x₂ + y₁y₂ + z₁z₂ = |a||b| cosθ</div>
+            <div>• ထောင့်မှန်ကျလျှင် (a ⊥ b) → <code class="font-mono font-bold text-indigo-700">a · b = 0</code></div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1">
+            <div class="font-bold text-rose-950">Cross Product (ရလဒ် = ဗက်တာ Vector)</div>
+            <div class="font-mono">|a × b| = |a||b| sinθ</div>
+            <div>• Parallelogram Area = <code class="font-mono font-bold text-rose-700">|a × b|</code> | Triangle Area = <code class="font-mono font-bold text-rose-700">½|a × b|</code></div>
+            <div>• အပြိုင်ဖြစ်လျှင် (a // b) → <code class="font-mono font-bold">a × b = 0</code></div>
+          </div>
+        </div>
+
+        <!-- Down Product - Up Product SVG Diagram (Page 12) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <div class="text-xs font-bold text-slate-700 mb-2">Cross Product တွက်နည်း (Down Product − Up Product, Page 12)</div>
+          <svg viewBox="0 0 300 130" class="w-full max-w-sm h-32">
+            <text x="35" y="38" font-size="13" font-family="monospace" fill="#94a3b8">x₁</text>
+            <text x="85" y="38" font-size="13" font-family="monospace" font-weight="bold" fill="#0f172a">y₁</text>
+            <text x="135" y="38" font-size="13" font-family="monospace" font-weight="bold" fill="#0f172a">z₁</text>
+            <text x="185" y="38" font-size="13" font-family="monospace" font-weight="bold" fill="#0f172a">x₁</text>
+            <text x="235" y="38" font-size="13" font-family="monospace" fill="#94a3b8">y₁</text>
+
+            <text x="35" y="88" font-size="13" font-family="monospace" fill="#94a3b8">x₂</text>
+            <text x="85" y="88" font-size="13" font-family="monospace" font-weight="bold" fill="#0f172a">y₂</text>
+            <text x="135" y="88" font-size="13" font-family="monospace" font-weight="bold" fill="#0f172a">z₂</text>
+            <text x="185" y="88" font-size="13" font-family="monospace" font-weight="bold" fill="#0f172a">x₂</text>
+            <text x="235" y="88" font-size="13" font-family="monospace" fill="#94a3b8">y₂</text>
+
+            <!-- Down arrows -->
+            <line x1="98" y1="44" x2="132" y2="75" stroke="#4f46e5" stroke-width="2"/>
+            <line x1="148" y1="44" x2="182" y2="75" stroke="#4f46e5" stroke-width="2"/>
+            <line x1="198" y1="44" x2="232" y2="75" stroke="#4f46e5" stroke-width="2"/>
+            <!-- Up arrows -->
+            <line x1="98" y1="75" x2="132" y2="44" stroke="#ef4444" stroke-dasharray="3 2" stroke-width="1.8"/>
+            <line x1="148" y1="75" x2="182" y2="44" stroke="#ef4444" stroke-dasharray="3 2" stroke-width="1.8"/>
+            <line x1="198" y1="75" x2="232" y2="44" stroke="#ef4444" stroke-dasharray="3 2" stroke-width="1.8"/>
+
+            <text x="150" y="116" text-anchor="middle" font-size="11" fill="#334155" font-family="monospace">(y₁z₂ - z₁y₂ , z₁x₂ - x₁z₂ , x₁y₂ - y₁x₂)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Vector Lines & Planes -->
+    <section id="sec-lineplane" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 4 • Pages 13–14</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Lines နှင့် Planes များ၏ Vector Equations</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="formula-box p-4 rounded-xl space-y-2">
+          <div class="font-bold text-indigo-950">3D Line Equations (Page 13–14)</div>
+          <div class="font-mono font-bold text-indigo-700">r = a + t b &nbsp;(t ∈ ℝ)</div>
+          <div class="text-slate-600 text-xs">
+            • Fixed point <code class="font-mono">A(a₁, a₂, a₃)</code> နှင့် Direction vector <code class="font-mono">b = (b₁, b₂, b₃)</code><br/>
+            • Cartesian: <code class="font-mono">(x-a₁)/b₁ = (y-a₂)/b₂ = (z-a₃)/b₃</code>
+          </div>
+        </div>
+
+        <div class="formula-box p-4 rounded-xl space-y-2">
+          <div class="font-bold text-indigo-950">3D Plane Equations (Page 14)</div>
+          <div class="font-mono font-bold text-indigo-700">r = a + t₁d₁ + t₂d₂ &nbsp;|&nbsp; r · n = a · n</div>
+          <div class="text-slate-600 text-xs">
+            • Normal vector <code class="font-mono">n = (a, b, c)</code> ကို သုံး၍ Cartesian form <code class="font-mono">ax + by + cz = d</code> (where <code class="font-mono">d = a · n</code>) ကို ရရှိသည်။
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 3D Vector Algebra & Cross Product Lab
+    // ==========================================
+    const vecContainer = document.getElementById('vec-3d');
+    const vecReadout = document.getElementById('vec-readout');
+    let scene, camera, renderer, vecGroup;
+    let camTheta = 0.72, camPhi = 1.05, camRadius = 8.5;
+    let isDragging = false, prevX = 0, prevY = 0;
+
+    function initVec3D() {
+      if (typeof THREE === 'undefined') return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x020617);
+
+      const w = vecContainer.clientWidth || 520;
+      const h = vecContainer.clientHeight || 360;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      updateCam();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      vecContainer.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const grid = new THREE.GridHelper(10, 10, 0x334155, 0x1e293b);
+      scene.add(grid);
+
+      vecGroup = new THREE.Group();
+      scene.add(vecGroup);
+
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        camTheta -= (e.clientX - prevX) * 0.008;
+        camPhi = Math.max(0.2, Math.min(2.8, camPhi - (e.clientY - prevY) * 0.008));
+        prevX = e.clientX; prevY = e.clientY;
+        updateCam();
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        camRadius = Math.max(4.5, Math.min(16, camRadius + e.deltaY * 0.006));
+        updateCam();
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const nw = vecContainer.clientWidth;
+        const nh = vecContainer.clientHeight;
+        if (nw > 0 && nh > 0 && renderer) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      updateVectors();
+      animate();
+    }
+
+    function updateCam() {
+      if (!camera) return;
+      camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.position.y = camRadius * Math.cos(camPhi);
+      camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function addArrow(vec, color) {
+      const len = vec.length();
+      if (len < 0.001) return;
+      const dir = vec.clone().normalize();
+      const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, color, 0.28, 0.16);
+      vecGroup.add(arrow);
+    }
+
+    function updateVectors() {
+      const ax = parseFloat(document.getElementById('ax').value) || 0;
+      const ay = parseFloat(document.getElementById('ay').value) || 0;
+      const az = parseFloat(document.getElementById('az').value) || 0;
+      const bx = parseFloat(document.getElementById('bx').value) || 0;
+      const by = parseFloat(document.getElementById('by').value) || 0;
+      const bz = parseFloat(document.getElementById('bz').value) || 0;
+
+      // Map Math (x, y, z) -> Three.js (x, z, y) so z is vertical up
+      const va = new THREE.Vector3(ax, az, ay);
+      const vb = new THREE.Vector3(bx, bz, by);
+
+      const dot = ax * bx + ay * by + az * bz;
+      const magA = Math.sqrt(ax * ax + ay * ay + az * az);
+      const magB = Math.sqrt(bx * bx + by * by + bz * bz);
+      const cosT = (magA > 0 && magB > 0) ? Math.max(-1, Math.min(1, dot / (magA * magB))) : 1;
+      const deg = ((Math.acos(cosT) * 180) / Math.PI).toFixed(1);
+
+      const cx = ay * bz - az * by;
+      const cy = az * bx - ax * bz;
+      const cz = ax * by - ay * bx;
+      const area = Math.sqrt(cx * cx + cy * cy + cz * cz);
+
+      if (vecGroup) {
+        while (vecGroup.children.length > 0) vecGroup.remove(vecGroup.children[0]);
+        addArrow(va, 0x6366f1); // a
+        addArrow(vb, 0x10b981); // b
+
+        if (document.getElementById('chk-add').checked) {
+          addArrow(va.clone().add(vb), 0x38bdf8);
+        }
+
+        if (document.getElementById('chk-cross').checked) {
+          const vc = new THREE.Vector3(cx, cz, cy);
+          addArrow(vc, 0xf43f5e);
+
+          // Parallelogram mesh
+          const pGeo = new THREE.BufferGeometry();
+          const pSum = va.clone().add(vb);
+          const verts = new Float32Array([
+            0, 0, 0,  va.x, va.y, va.z,  pSum.x, pSum.y, pSum.z,
+            0, 0, 0,  pSum.x, pSum.y, pSum.z,  vb.x, vb.y, vb.z
+          ]);
+          pGeo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+          vecGroup.add(new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.35, side: THREE.DoubleSide })));
+        }
+      }
+
+      vecReadout.innerHTML = `
+        <div>a·b = <strong class="text-indigo-700">${dot}</strong> &nbsp;|&nbsp; θ = <strong class="text-emerald-700">${deg}°</strong> ${dot === 0 && magA > 0 && magB > 0 ? '(⊥)' : ''}</div>
+        <div>a×b = <strong class="text-rose-600">(${cx}, ${cy}, ${cz})</strong></div>
+        <div>Parallelogram Area = <strong class="text-amber-700">${area.toFixed(2)}</strong></div>
+        <div>Triangle Area = <strong class="text-slate-700">${(area / 2).toFixed(2)}</strong></div>
+      `;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    ['ax', 'ay', 'az', 'bx', 'by', 'bz', 'chk-cross', 'chk-add'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateVectors);
+    });
+    window.addEventListener('load', initVec3D);
+  </script>
+</body>
+</html>
