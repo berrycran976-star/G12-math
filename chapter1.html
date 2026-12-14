@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 1: Complex Numbers — 3D &amp; Conceptual Article</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-left: 4px solid #4f46e5;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Article Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Chapter 1</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Complex Numbers (ကွန်ပလက်စ်ကိန်းများ)</h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
+        <a href="#sec-intro" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">1. i &amp; Rotation</a>
+        <a href="#sec-argand" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">2. Argand &amp; Conjugate</a>
+        <a href="#sec-polar" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">3. Polar &amp; Quadrants</a>
+        <a href="#sec-3d" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">4. 3D De Moivre &amp; Roots</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+    <!-- Hero Article Intro -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/30">G-12 Maths • Pages 1–2</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/30">Interactive 2D + 3D</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+        ကွန်ပလက်စ်ကိန်းများကို ဂျီသြမေတြီနှင့် 3D ဖြင့် နားလည်ခြင်း
+      </h2>
+      <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-3xl">
+        သာမန် Real Number များသည် မျဉ်းတစ်ကြောင်း (1D) ပေါ်တွင်သာ ရှိသော်လည်း Complex Number (<code class="bg-white/15 px-1.5 py-0.5 rounded">z = x + yi</code>) များသည် 2D မျက်နှာပြင် (Argand Plane) ပေါ်တွင် နေရာယူထားသော <strong>ဗက်တာ (Vectors)</strong> များဖြစ်ကြပါသည်။ ဤဆောင်းပါးတွင် <code class="bg-white/15 px-1.5 py-0.5 rounded">i</code> ဖြင့်မြှောက်ခြင်း၏ လှည့်ပတ်မှုသဘောတရားမှစ၍ 3D De Moivre’s Theorem နှင့် Roots များအထိ မျက်စိထဲမြင်သာအောင် လေ့လာနိုင်ပါသည်။
+      </p>
+    </section>
+
+    <!-- Section 1: i^2 = -1 and Powers of i -->
+    <section id="sec-intro" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 1 • Page 1</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-0.5">စိတ်ကူးယဉ်ကိန်း i နှင့် 90° လှည့်ပတ်ခြင်း (Rotation)</h3>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+          <p>
+            <strong class="text-slate-900">i² = -1</strong> ဟု သတ်မှတ်ရခြင်းကို ဂျီသြမေတြီအရ ကြည့်လျှင် အလွန်ရှင်းလင်းပါသည်။ ကိန်းတစ်ခုကို <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-700">-1</code> ဖြင့်မြှောက်ခြင်းသည် <strong>180°</strong> လှည့်ပတ်ခြင်းဖြစ်ပါက၊ <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-700">i</code> ဖြင့်တစ်ကြိမ်မြှောက်ခြင်းသည် နာရီလက်တံပြောင်းပြန် <strong>90°</strong> လှည့်ပတ်ခြင်း ဖြစ်ပါသည်။
+          </p>
+
+          <div class="formula-box p-4 rounded-xl space-y-2 text-xs sm:text-sm">
+            <div class="font-bold text-indigo-950">Powers of i (Page 1 Formulae):</div>
+            <div>• <strong>n</strong> သည် စုံကိန်း (even) ဖြစ်လျှင်: <code class="font-mono font-semibold text-indigo-700">iⁿ = (-1)^(n/2)</code></div>
+            <div>• <strong>n</strong> သည် မကိန်း (odd) ဖြစ်လျှင်: <code class="font-mono font-semibold text-indigo-700">iⁿ = (-1)^((n-1)/2) · i</code></div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-900">
+            <strong>Completing the Square (Page 1 မှတ်စု):</strong>
+            နှစ်ထပ်ရှေ့မှာ မြှောက်ဖော်ကိန်းရှိရင် နှစ်ထပ်ရှေ့ကမြှောက်ဖော်ကိန်းနဲ့ လိုက်စားပါ။ တစ်ထပ်ရှေ့ကမြှောက်ဖော်ကိန်းကို ၂ နဲ့စား၊ ၂ ထပ်တင်ပြီး ညီမျှခြင်းတစ်ဖက်စီကို လိုက်ပေါင်းပေးပါ။
+          </div>
+        </div>
+
+        <!-- Interactive Powers of i Wheel -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700">Interactive Powers of i (n = <span id="power-n-label" class="text-indigo-600">1</span>)</span>
+            <span id="power-result-badge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-indigo-600 text-white">i¹ = i</span>
+          </div>
+          <svg id="power-svg" viewBox="0 0 240 220" class="w-full max-w-[260px] h-52">
+            <line x1="20" y1="110" x2="220" y2="110" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="120" y1="15" x2="120" y2="205" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="120" cy="110" r="72" fill="none" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.5"/>
+            <text x="200" y="104" font-size="11" fill="#475569" font-weight="bold">1</text>
+            <text x="125" y="30" font-size="11" fill="#475569" font-weight="bold">i</text>
+            <text x="26" y="104" font-size="11" fill="#475569" font-weight="bold">-1</text>
+            <text x="125" y="198" font-size="11" fill="#475569" font-weight="bold">-i</text>
+            <line id="power-vec" x1="120" y1="110" x2="120" y2="38" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+            <circle id="power-dot" cx="120" cy="38" r="6" fill="#4f46e5"/>
+          </svg>
+          <div class="w-full flex items-center gap-3 mt-2">
+            <button id="power-dec" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100">-1</button>
+            <input id="power-slider" type="range" min="0" max="20" value="1" class="flex-1 accent-indigo-600" />
+            <button id="power-inc" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100">+1</button>
+          </div>
+          <p id="power-explain" class="text-xs text-slate-600 mt-2 text-center"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Argand Plane, Sum & Conjugate -->
+    <section id="sec-argand" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 2 • Page 1</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Argand Plane, ပေါင်းခြင်း (Vector Sum) နှင့် Conjugate (z̄)</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+        <div class="lg:col-span-2 space-y-4 text-sm text-slate-700 leading-relaxed">
+          <p>
+            <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">z = x + yi = (x, y)</code> ကို 2D မျက်နှာပြင်ပေါ်တွင် အမှတ်တစ်ခု သို့မဟုတ် မူလမှတ် (0,0) မှ ထွက်သော ဗက်တာတစ်ခုအဖြစ် မှတ်ယူနိုင်ပါသည်။
+          </p>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
+              <strong class="text-indigo-900">Sum (ပေါင်းခြင်း):</strong> <code class="font-mono">(x₁, y₁) + (x₂, y₂) = (x₁+x₂, y₁+y₂)</code> သည် ဗက်တာနှစ်ခုကို Parallelogram နည်းဖြင့် ပေါင်းခြင်းဖြစ်သည်။
+            </li>
+            <li class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <strong class="text-emerald-900">Conjugate (z̄):</strong> <code class="font-mono">z̄ = x - yi = (x, -y)</code> သည် Real Axis (x-ဝင်ရိုး) ပေါ်တွင် <strong>မှန်ပြန်ဟပ်ခြင်း (Reflection)</strong> ဖြစ်သည်။
+            </li>
+          </ul>
+
+          <!-- Controls for z1 and z2 -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs">
+            <div class="font-bold text-slate-800">z₁ နှင့် z₂ တန်ဖိုးများ ပြောင်းလဲကြည့်ရန်:</div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="text-indigo-700 font-semibold">z₁ Real (x₁): <span id="z1x-val">3</span></span>
+                <input id="z1x" type="range" min="-4" max="4" step="1" value="3" class="w-full accent-indigo-600" />
+              </label>
+              <label class="block">
+                <span class="text-indigo-700 font-semibold">z₁ Imag (y₁): <span id="z1y-val">2</span></span>
+                <input id="z1y" type="range" min="-4" max="4" step="1" value="2" class="w-full accent-indigo-600" />
+              </label>
+              <label class="block">
+                <span class="text-amber-700 font-semibold">z₂ Real (x₂): <span id="z2x-val">1</span></span>
+                <input id="z2x" type="range" min="-4" max="4" step="1" value="1" class="w-full accent-amber-500" />
+              </label>
+              <label class="block">
+                <span class="text-amber-700 font-semibold">z₂ Imag (y₂): <span id="z2y-val">-3</span></span>
+                <input id="z2y" type="range" min="-4" max="4" step="1" value="-3" class="w-full accent-amber-500" />
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="toggle-sum" type="checkbox" checked class="accent-rose-600" />
+                <span>Show z₁ + z₂</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="toggle-conj" type="checkbox" checked class="accent-emerald-600" />
+                <span>Show z̄₁ (Conjugate)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Argand SVG Diagram -->
+        <div class="lg:col-span-3 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg id="argand-svg" viewBox="0 0 360 300" class="w-full max-w-md h-72"></svg>
+          <div id="argand-readout" class="w-full mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-center"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Polar / Trigonometric Form & Principal Argument -->
+    <section id="sec-polar" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 3 • Pages 1–2</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Modulus (r), Principal Argument (θ) နှင့် Trigonometric Form</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <!-- Interactive Quadrant & Polar SVG -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <div class="flex flex-wrap gap-1.5 mb-3 justify-center">
+            <button type="button" data-quad="1" class="quad-btn px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Quad I (+, +)</button>
+            <button type="button" data-quad="2" class="quad-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700">Quad II (-, +)</button>
+            <button type="button" data-quad="3" class="quad-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700">Quad III (-, -)</button>
+            <button type="button" data-quad="4" class="quad-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700">Quad IV (+, -)</button>
+          </div>
+          <svg id="polar-svg" viewBox="0 0 280 230" class="w-full max-w-xs h-56"></svg>
+          <div id="polar-readout" class="w-full mt-2 bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1"></div>
+        </div>
+
+        <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+          <div class="formula-box p-4 rounded-xl space-y-1.5 text-xs sm:text-sm">
+            <div class="font-bold text-indigo-950">Cartesian ↔ Trigonometric Form:</div>
+            <div>• <code class="font-mono font-semibold">r = √(x² + y²)</code> &nbsp;|&nbsp; <code class="font-mono">x = r cosθ, y = r sinθ</code></div>
+            <div>• <code class="font-mono font-semibold text-indigo-700">z = r(cosθ + i sinθ)</code> &nbsp;(Principal Argument: <code class="font-mono">-π &lt; θ ≤ π</code>)</div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-900">
+            <strong>PDF Page 1 သတိပြုရန်:</strong> Reference angle ရှာရာတွင် <code class="font-mono font-bold">α = tan⁻¹(|y/x|)</code> ဟု absolute value ယူပြီးမှ Quadrant အလိုက် <code class="font-mono">θ</code> ကို သတ်မှတ်ရပါမည်။
+          </div>
+
+          <!-- Quadrant Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="py-2 px-3 text-left">Quadrant</th>
+                  <th class="py-2 px-3 text-left">Sign (x, y)</th>
+                  <th class="py-2 px-3 text-left">θ = arg(z)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="py-1.5 px-3 font-semibold">I</td><td class="py-1.5 px-3">(+, +)</td><td class="py-1.5 px-3 font-mono">θ = α</td></tr>
+                <tr><td class="py-1.5 px-3 font-semibold">II</td><td class="py-1.5 px-3">(-, +)</td><td class="py-1.5 px-3 font-mono">θ = π - α</td></tr>
+                <tr><td class="py-1.5 px-3 font-semibold">III</td><td class="py-1.5 px-3">(-, -)</td><td class="py-1.5 px-3 font-mono">θ = -(π - α)</td></tr>
+                <tr><td class="py-1.5 px-3 font-semibold">IV</td><td class="py-1.5 px-3">(+, -)</td><td class="py-1.5 px-3 font-mono">θ = -α</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: 3D De Moivre's Theorem & Roots Explorer -->
+    <section id="sec-3d" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 4 • Page 2 (3D Interactive)</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-0.5">3D De Moivre’s Theorem (zⁿ) နှင့် n-th Roots (wₖ)</h3>
+        </div>
+        <div class="flex gap-2">
+          <button id="mode-power-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">3D Power Spiral (zⁿ)</button>
+          <button id="mode-roots-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">n-th Roots Polygon (wₖ)</button>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-700 leading-relaxed">
+        Trigonometric form ဖြင့် မြှောက်ခြင်းသည် <strong>Modulus ချင်းမြှောက်ပြီး ထောင့်ချင်းပေါင်းခြင်း</strong> ဖြစ်ပါသည်။ ထို့ကြောင့် <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">zⁿ = rⁿ(cos nθ + i sin nθ)</code> ကို 3D Space တွင် ကြည့်ပါက <strong>z-ဝင်ရိုး (အမြင့်)</strong> အတိုင်း Power <code class="font-mono">n</code> တက်လာသည်နှင့်အမျှ ခရုပတ် (Helix/Spiral) ပုံစံ လှည့်တက်သွားသည်ကို တွေ့မြင်နိုင်ပါသည်။ (Mouse သို့မဟုတ် လက်ဖြင့် ဆွဲ၍ 3D ကို လှည့်ကြည့်နိုင်ပါသည်)
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <!-- 3D Canvas Container -->
+        <div class="lg:col-span-2 relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 h-80 sm:h-96">
+          <div id="three-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Drag to Rotate 3D • Scroll to Zoom
+          </div>
+          <div id="three-legend" class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur text-slate-200 text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Floor: Argand Plane (Re, Im) | Height: Power n
+          </div>
+        </div>
+
+        <!-- 3D Controls & Formula Readout -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+          <div class="space-y-3 text-xs">
+            <h4 class="font-bold text-slate-900 text-sm">3D Parameters ထိန်းချုပ်ရန်</h4>
+            <label class="block">
+              <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                <span>Modulus (r):</span>
+                <span id="d3-r-val" class="text-indigo-600 font-mono">1.15</span>
+              </div>
+              <input id="d3-r" type="range" min="0.7" max="1.35" step="0.05" value="1.15" class="w-full accent-indigo-600" />
+            </label>
+
+            <label class="block">
+              <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                <span>Angle (θ):</span>
+                <span id="d3-theta-val" class="text-indigo-600 font-mono">45° (π/4)</span>
+              </div>
+              <input id="d3-theta" type="range" min="15" max="120" step="15" value="45" class="w-full accent-indigo-600" />
+            </label>
+
+            <label class="block">
+              <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                <span>Power / Root (n):</span>
+                <span id="d3-n-val" class="text-indigo-600 font-mono">5</span>
+              </div>
+              <input id="d3-n" type="range" min="2" max="8" step="1" value="5" class="w-full accent-indigo-600" />
+            </label>
+          </div>
+
+          <div id="d3-formula-readout" class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 2 Trigonometric Operations Summary -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1">Product</div>
+          <code class="font-mono text-indigo-700">z₁z₂ = r₁r₂[cos(θ₁+θ₂) + i sin(θ₁+θ₂)]</code>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1">Division</div>
+          <code class="font-mono text-indigo-700">z₁/z₂ = (r₁/r₂)[cos(θ₁-θ₂) + i sin(θ₁-θ₂)]</code>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1">n-th Roots (k = 0..n-1)</div>
+          <code class="font-mono text-indigo-700">wₖ = ⁿ√r [cos((θ+2kπ)/n) + i sin((θ+2kπ)/n)]</code>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. Interactive Powers of i
+    // ==========================================
+    const powerSlider = document.getElementById('power-slider');
+    const powerNLabel = document.getElementById('power-n-label');
+    const powerBadge = document.getElementById('power-result-badge');
+    const powerVec = document.getElementById('power-vec');
+    const powerDot = document.getElementById('power-dot');
+    const powerExplain = document.getElementById('power-explain');
+
+    function updatePowerWheel(n) {
+      n = Math.max(0, Math.min(20, parseInt(n, 10) || 0));
+      powerSlider.value = n;
+      powerNLabel.textContent = n;
+
+      const mod = n % 4;
+      const coords = [
+        { x: 192, y: 110, label: '1', desc: 'စုံကိန်း (n%4 = 0) → 1 (0°)' },
+        { x: 120, y: 38,  label: 'i', desc: 'မကိန်း (n%4 = 1) → i (90°)' },
+        { x: 48,  y: 110, label: '-1', desc: 'စုံကိန်း (n%4 = 2) → -1 (180°)' },
+        { x: 120, y: 182, label: '-i', desc: 'မကိန်း (n%4 = 3) → -i (270°)' }
+      ][mod];
+
+      powerVec.setAttribute('x2', coords.x);
+      powerVec.setAttribute('y2', coords.y);
+      powerDot.setAttribute('cx', coords.x);
+      powerDot.setAttribute('cy', coords.y);
+      powerBadge.textContent = `i^${n} = ${coords.label}`;
+      powerExplain.textContent = coords.desc;
+    }
+
+    powerSlider.addEventListener('input', e => updatePowerWheel(e.target.value));
+    document.getElementById('power-dec').addEventListener('click', () => updatePowerWheel(parseInt(powerSlider.value, 10) - 1));
+    document.getElementById('power-inc').addEventListener('click', () => updatePowerWheel(parseInt(powerSlider.value, 10) + 1));
+    updatePowerWheel(1);
+
+    // ==========================================
+    // 2. Interactive Argand Plane (Sum & Conjugate)
+    // ==========================================
+    const argandSvg = document.getElementById('argand-svg');
+    const argandReadout = document.getElementById('argand-readout');
+    const z1xEl = document.getElementById('z1x');
+    const z1yEl = document.getElementById('z1y');
+    const z2xEl = document.getElementById('z2x');
+    const z2yEl = document.getElementById('z2y');
+    const toggleSumEl = document.getElementById('toggle-sum');
+    const toggleConjEl = document.getElementById('toggle-conj');
+
+    function fmtComplex(x, y) {
+      const sign = y >= 0 ? '+' : '-';
+      return `${x} ${sign} ${Math.abs(y)}i`;
+    }
+
+    function renderArgand() {
+      const x1 = parseInt(z1xEl.value, 10);
+      const y1 = parseInt(z1yEl.value, 10);
+      const x2 = parseInt(z2xEl.value, 10);
+      const y2 = parseInt(z2yEl.value, 10);
+
+      document.getElementById('z1x-val').textContent = x1;
+      document.getElementById('z1y-val').textContent = y1;
+      document.getElementById('z2x-val').textContent = x2;
+      document.getElementById('z2y-val').textContent = y2;
+
+      const cx = 180, cy = 150, scale = 20;
+      const toPx = (x, y) => ({ px: cx + x * scale, py: cy - y * scale });
+
+      const p1 = toPx(x1, y1);
+      const p2 = toPx(x2, y2);
+      const pSum = toPx(x1 + x2, y1 + y2);
+      const pConj = toPx(x1, -y1);
+
+      let gridLines = '';
+      for (let i = -8; i <= 8; i++) {
+        gridLines += `<line x1="${cx + i * scale}" y1="10" x2="${cx + i * scale}" y2="290" stroke="#e2e8f0" stroke-width="0.8"/>`;
+      }
+      for (let j = -6; j <= 6; j++) {
+        gridLines += `<line x1="20" y1="${cy - j * scale}" x2="340" y2="${cy - j * scale}" stroke="#e2e8f0" stroke-width="0.8"/>`;
+      }
+
+      let extra = '';
+      if (toggleSumEl.checked) {
+        extra += `
+          <line x1="${p1.px}" y1="${p1.py}" x2="${pSum.px}" y2="${pSum.py}" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <line x1="${p2.px}" y1="${p2.py}" x2="${pSum.px}" y2="${pSum.py}" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <line x1="${cx}" y1="${cy}" x2="${pSum.px}" y2="${pSum.py}" stroke="#e11d48" stroke-width="2.5"/>
+          <circle cx="${pSum.px}" cy="${pSum.py}" r="4.5" fill="#e11d48"/>
+          <text x="${pSum.px + 6}" y="${pSum.py - 6}" font-size="10" font-weight="bold" fill="#e11d48">z₁+z₂</text>
+        `;
+      }
+      if (toggleConjEl.checked) {
+        extra += `
+          <line x1="${p1.px}" y1="${p1.py}" x2="${pConj.px}" y2="${pConj.py}" stroke="#10b981" stroke-dasharray="3 3" stroke-width="1.2"/>
+          <line x1="${cx}" y1="${cy}" x2="${pConj.px}" y2="${pConj.py}" stroke="#10b981" stroke-width="2" stroke-dasharray="5 3"/>
+          <circle cx="${pConj.px}" cy="${pConj.py}" r="4" fill="#10b981"/>
+          <text x="${pConj.px + 6}" y="${pConj.py + 12}" font-size="10" font-weight="bold" fill="#059669">z̄₁</text>
+        `;
+      }
+
+      argandSvg.innerHTML = `
+        ${gridLines}
+        <line x1="20" y1="${cy}" x2="340" y2="${cy}" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="${cx}" y1="10" x2="${cx}" y2="290" stroke="#64748b" stroke-width="1.5"/>
+        ${extra}
+        <line x1="${cx}" y1="${cy}" x2="${p1.px}" y2="${p1.py}" stroke="#4f46e5" stroke-width="2.5"/>
+        <circle cx="${p1.px}" cy="${p1.py}" r="4.5" fill="#4f46e5"/>
+        <text x="${p1.px + 6}" y="${p1.py - 6}" font-size="10" font-weight="bold" fill="#4f46e5">z₁</text>
+        <line x1="${cx}" y1="${cy}" x2="${p2.px}" y2="${p2.py}" stroke="#f59e0b" stroke-width="2.5"/>
+        <circle cx="${p2.px}" cy="${p2.py}" r="4.5" fill="#f59e0b"/>
+        <text x="${p2.px + 6}" y="${p2.py - 6}" font-size="10" font-weight="bold" fill="#d97706">z₂</text>
+        <text x="325" y="${cy - 6}" font-size="10" fill="#475569">Re</text>
+        <text x="${cx + 6}" y="22" font-size="10" fill="#475569">Im</text>
+      `;
+
+      argandReadout.innerHTML = `
+        <div class="bg-indigo-50 text-indigo-900 px-2.5 py-2 rounded-lg font-mono">z₁ = ${fmtComplex(x1, y1)}</div>
+        <div class="bg-rose-50 text-rose-900 px-2.5 py-2 rounded-lg font-mono">z₁+z₂ = ${fmtComplex(x1+x2, y1+y2)}</div>
+        <div class="bg-emerald-50 text-emerald-900 px-2.5 py-2 rounded-lg font-mono">z̄₁ = ${fmtComplex(x1, -y1)}</div>
+      `;
+    }
+
+    [z1xEl, z1yEl, z2xEl, z2yEl, toggleSumEl, toggleConjEl].forEach(el => el.addEventListener('input', renderArgand));
+    renderArgand();
+
+    // ==========================================
+    // 3. Polar / Quadrant Explorer
+    // ==========================================
+    const polarSvg = document.getElementById('polar-svg');
+    const polarReadout = document.getElementById('polar-readout');
+
+    const QUAD_PRESETS = {
+      1: { x: 1, y: Math.sqrt(3), xLabel: '1', yLabel: '√3', r: '2', alpha: 'π/3 (60°)', theta: 'π/3 (60°)', px: 175, py: 55, formula: 'θ = α' },
+      2: { x: -1, y: Math.sqrt(3), xLabel: '-1', yLabel: '√3', r: '2', alpha: 'π/3 (60°)', theta: '2π/3 (120°)', px: 105, py: 55, formula: 'θ = π - α' },
+      3: { x: -1, y: -Math.sqrt(3), xLabel: '-1', yLabel: '-√3', r: '2', alpha: 'π/3 (60°)', theta: '-2π/3 (-120°)', px: 105, py: 175, formula: 'θ = -(π - α)' },
+      4: { x: 1, y: -Math.sqrt(3), xLabel: '1', yLabel: '-√3', r: '2', alpha: 'π/3 (60°)', theta: '-π/3 (-60°)', px: 175, py: 175, formula: 'θ = -α' }
+    };
+
+    function renderPolar(q) {
+      const d = QUAD_PRESETS[q];
+      const cx = 140, cy = 115;
+      polarSvg.innerHTML = `
+        <line x1="20" y1="${cy}" x2="260" y2="${cy}" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="${cx}" y1="15" x2="${cx}" y2="215" stroke="#94a3b8" stroke-width="1.5"/>
+        <circle cx="${cx}" cy="${cy}" r="70" fill="none" stroke="#e2e8f0" stroke-dasharray="4 3" stroke-width="1.5"/>
+        <line x1="${d.px}" y1="${d.py}" x2="${d.px}" y2="${cy}" stroke="#10b981" stroke-dasharray="3 3" stroke-width="1.5"/>
+        <line x1="${cx}" y1="${cy}" x2="${d.px}" y2="${d.py}" stroke="#4f46e5" stroke-width="3"/>
+        <circle cx="${d.px}" cy="${d.py}" r="5" fill="#4f46e5"/>
+        <text x="${d.px + (d.x > 0 ? 8 : -52)}" y="${d.py + (d.y > 0 ? -6 : 14)}" font-size="11" font-weight="bold" fill="#1e293b">(${d.xLabel}, ${d.yLabel})</text>
+        <text x="242" y="${cy - 6}" font-size="10" fill="#64748b">Re</text>
+        <text x="${cx + 6}" y="26" font-size="10" fill="#64748b">Im</text>
+      `;
+      polarReadout.innerHTML = `
+        <div><strong>Modulus r:</strong> <code class="font-mono text-indigo-700">${d.r}</code> &nbsp;|&nbsp; <strong>Reference α:</strong> <code class="font-mono">${d.alpha}</code></div>
+        <div><strong>Principal Argument (${d.formula}):</strong> <code class="font-mono font-bold text-emerald-700">${d.theta}</code></div>
+      `;
+    }
+
+    document.querySelectorAll('.quad-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.quad-btn').forEach(b => {
+          b.className = 'quad-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700';
+        });
+        btn.className = 'quad-btn px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+        renderPolar(btn.getAttribute('data-quad'));
+      });
+    });
+    renderPolar(1);
+
+    // ==========================================
+    // 4. Three.js 3D De Moivre & Roots Visualizer
+    // ==========================================
+    const container = document.getElementById('three-container');
+    const rSlider = document.getElementById('d3-r');
+    const thetaSlider = document.getElementById('d3-theta');
+    const nSlider = document.getElementById('d3-n');
+    const formulaReadout = document.getElementById('d3-formula-readout');
+    const legendEl = document.getElementById('three-legend');
+
+    let threeMode = 'power'; // 'power' or 'roots'
+    let scene, camera, renderer, dynamicGroup;
+    let camTheta = 0.75, camPhi = 1.05, camRadius = 9.5;
+    let isDragging = false, prevX = 0, prevY = 0;
+
+    function initThree() {
+      if (typeof THREE === 'undefined') return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x020617);
+
+      const w = container.clientWidth || 500;
+      const h = container.clientHeight || 360;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      updateCameraPos();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.appendChild(renderer.domElement);
+
+      // Lights
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      dirLight.position.set(5, 10, 7);
+      scene.add(dirLight);
+
+      // Floor Grid (Argand Plane)
+      const grid = new THREE.GridHelper(10, 10, 0x334155, 0x1e293b);
+      scene.add(grid);
+
+      // Unit Circle on Floor
+      const circlePts = [];
+      for (let i = 0; i <= 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        circlePts.push(new THREE.Vector3(Math.cos(a), 0.01, Math.sin(a)));
+      }
+      const unitGeo = new THREE.BufferGeometry().setFromPoints(circlePts);
+      scene.add(new THREE.Line(unitGeo, new THREE.LineBasicMaterial({ color: 0x475569 })));
+
+      // Vertical Power Axis
+      const axisGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 5, 0)
+      ]);
+      scene.add(new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0x64748b })));
+
+      dynamicGroup = new THREE.Group();
+      scene.add(dynamicGroup);
+
+      // Mouse & Touch Orbit Controls
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', e => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        camTheta -= dx * 0.008;
+        camPhi = Math.max(0.25, Math.min(1.45, camPhi - dy * 0.008));
+        updateCameraPos();
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        camRadius = Math.max(4.5, Math.min(16, camRadius + e.deltaY * 0.005));
+        updateCameraPos();
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        if (!container || !renderer) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      rebuild3D();
+      animate();
+    }
+
+    function updateCameraPos() {
+      if (!camera) return;
+      camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.position.y = camRadius * Math.cos(camPhi) + 1.2;
+      camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.lookAt(0, 1.3, 0);
+    }
+
+    function rebuild3D() {
+      const r = parseFloat(rSlider.value);
+      const thetaDeg = parseInt(thetaSlider.value, 10);
+      const thetaRad = (thetaDeg * Math.PI) / 180;
+      const n = parseInt(nSlider.value, 10);
+
+      document.getElementById('d3-r-val').textContent = r.toFixed(2);
+      document.getElementById('d3-theta-val').textContent = `${thetaDeg}°`;
+      document.getElementById('d3-n-val').textContent = n;
+
+      if (dynamicGroup) {
+        while (dynamicGroup.children.length > 0) {
+          dynamicGroup.remove(dynamicGroup.children[0]);
+        }
+
+        if (threeMode === 'power') {
+          legendEl.textContent = 'Floor: Argand Plane | Height: Power k (0 → n)';
+          const curvePts = [];
+          const steps = 60;
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * n;
+            const rt = Math.pow(r, t);
+            const ang = t * thetaRad;
+            curvePts.push(new THREE.Vector3(rt * Math.cos(ang), t * 0.55, rt * Math.sin(ang)));
+          }
+          const curveGeo = new THREE.BufferGeometry().setFromPoints(curvePts);
+          dynamicGroup.add(new THREE.Line(curveGeo, new THREE.LineBasicMaterial({ color: 0x818cf8 })));
+
+          for (let k = 1; k <= n; k++) {
+            const rk = Math.pow(r, k);
+            const ang = k * thetaRad;
+            const px = rk * Math.cos(ang);
+            const py = k * 0.55;
+            const pz = rk * Math.sin(ang);
+
+            const sphere = new THREE.Mesh(
+              new THREE.SphereGeometry(k === n ? 0.16 : 0.11, 16, 16),
+              new THREE.MeshStandardMaterial({ color: k === n ? 0xf59e0b : 0x4f46e5 })
+            );
+            sphere.position.set(px, py, pz);
+            dynamicGroup.add(sphere);
+
+            const spokeGeo = new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(0, py, 0),
+              new THREE.Vector3(px, py, pz)
+            ]);
+            dynamicGroup.add(new THREE.Line(spokeGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
+          }
+        } else {
+          legendEl.textContent = `Floor: ${n}-th Roots Regular Polygon on Circle`;
+          const rootR = Math.pow(r, 1 / n) * 2.0;
+          const polyPts = [];
+          for (let k = 0; k < n; k++) {
+            const ang = (thetaRad + 2 * k * Math.PI) / n;
+            const px = rootR * Math.cos(ang);
+            const pz = rootR * Math.sin(ang);
+            polyPts.push(new THREE.Vector3(px, 0.25, pz));
+
+            const sphere = new THREE.Mesh(
+              new THREE.SphereGeometry(0.15, 16, 16),
+              new THREE.MeshStandardMaterial({ color: k === 0 ? 0xf59e0b : 0x10b981 })
+            );
+            sphere.position.set(px, 0.25, pz);
+            dynamicGroup.add(sphere);
+
+            const rayGeo = new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(0, 0.25, 0),
+              new THREE.Vector3(px, 0.25, pz)
+            ]);
+            dynamicGroup.add(new THREE.Line(rayGeo, new THREE.LineBasicMaterial({ color: 0x34d399 })));
+          }
+          polyPts.push(polyPts[0].clone());
+          dynamicGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(polyPts), new THREE.LineBasicMaterial({ color: 0xfbbf24 })));
+        }
+      }
+
+      if (threeMode === 'power') {
+        const rn = Math.pow(r, n).toFixed(2);
+        const totalDeg = n * thetaDeg;
+        formulaReadout.innerHTML = `
+          <div class="font-bold text-indigo-900">De Moivre's Result (z^${n}):</div>
+          <div class="font-mono text-slate-700">r^${n} = ${rn}, &nbsp; nθ = ${totalDeg}°</div>
+          <div class="text-slate-500">z^${n} = ${rn}(cos ${totalDeg}° + i sin ${totalDeg}°)</div>
+        `;
+      } else {
+        const rootR = Math.pow(r, 1 / n).toFixed(2);
+        const stepDeg = (360 / n).toFixed(1);
+        formulaReadout.innerHTML = `
+          <div class="font-bold text-emerald-900">${n}-th Roots (w₀ ... w_${n - 1}):</div>
+          <div class="font-mono text-slate-700">Radius = ⁿ√r = ${rootR}</div>
+          <div class="text-slate-500">Root တစ်ခုနှင့်တစ်ခု ${stepDeg}° စီခြား၍ စက်ဝိုင်းပေါ်တွင် ညီညာစွာ တည်ရှိသည်။</div>
+        `;
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    document.getElementById('mode-power-btn').addEventListener('click', () => {
+      threeMode = 'power';
+      document.getElementById('mode-power-btn').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+      document.getElementById('mode-roots-btn').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      rebuild3D();
+    });
+
+    document.getElementById('mode-roots-btn').addEventListener('click', () => {
+      threeMode = 'roots';
+      document.getElementById('mode-roots-btn').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white';
+      document.getElementById('mode-power-btn').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      rebuild3D();
+    });
+
+    [rSlider, thetaSlider, nSlider].forEach(el => el.addEventListener('input', rebuild3D));
+    window.addEventListener('load', initThree);
+  </script>
+</body>
+</html>
