@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 12 Mathematics — Interactive 3D &amp; Conceptual Notes</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          G12
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            Grade 12 Mathematics — Conceptual Notes
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            အခန်းအလိုက် 3D နှင့် Interactive Diagram ပါ သင်္ချာမှတ်စုများ
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 self-start sm:self-auto">
+        <div class="bg-slate-100 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>လေ့လာပြီးစီးမှု: <strong id="progress-text">0 / 12</strong></span>
+        </div>
+        <button id="reset-progress-btn" type="button" class="text-xs text-slate-500 hover:text-rose-600 underline underline-offset-2 px-2 py-1">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 rounded-2xl p-5 sm:p-7 text-white mb-6 shadow-md">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="max-w-2xl">
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">
+            Grade 12 Curriculum (Chapters 1–11)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold mb-2">
+            သင်္ချာသဘောတရားများကို 3D နှင့် Diagram များဖြင့် လေ့လာပါ
+          </h2>
+          <p class="text-sm text-indigo-100 leading-relaxed">
+            မိမိလေ့လာလိုသော အခန်းကတ်ပေါ်ရှိ <strong>“ဖတ်ရှုမည်”</strong> ခလုတ်ကို နှိပ်၍ သက်ဆိုင်ရာ Conceptual Note စာမျက်နှာသို့ တိုက်ရိုက်ဝင်ရောက်နိုင်ပါသည်။
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0 text-center">
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-lg sm:text-xl font-bold">11+1</div>
+            <div class="text-[11px] text-indigo-200">Articles</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-lg sm:text-xl font-bold">44</div>
+            <div class="text-[11px] text-indigo-200">PDF Pages</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-lg sm:text-xl font-bold">3D</div>
+            <div class="text-[11px] text-indigo-200">Interactive</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Controls -->
+    <section class="flex flex-col sm:flex-row gap-3 mb-6 items-stretch sm:items-center justify-between">
+      <div class="relative flex-1 max-w-md">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="အခန်းအမည် သို့မဟုတ် ခေါင်းစဉ်ရှာရန်..."
+          class="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+
+      <div id="filter-pills" class="flex flex-wrap gap-2">
+        <button type="button" data-cat="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">အားလုံး</button>
+        <button type="button" data-cat="algebra" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Algebra &amp; Logic</button>
+        <button type="button" data-cat="geometry" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">3D &amp; Geometry</button>
+        <button type="button" data-cat="trigo" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Trigonometry</button>
+        <button type="button" data-cat="calculus" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Calculus</button>
+      </div>
+    </section>
+
+    <!-- Chapter Cards Grid -->
+    <section id="chapters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <!-- Populated by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200">
+      <p class="text-slate-500 text-sm">ရှာဖွေမှုနှင့် ကိုက်ညီသော အခန်းမတွေ့ပါ။</p>
+    </div>
+  </main>
+
+<!-- Footer -->
+  <footer class="border-t border-slate-200/80 bg-white/70 py-5 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>© 2026 Created by Cranberry •Grade 12 Mathematics • Interactive Conceptual Study Notes (Chapters 1–11)</p>
+    </div>
+  </footer>
+
+  <script>
+    const CHAPTERS = [
+      {
+        id: 'ch1',
+        num: 'Chapter 1',
+        title: 'Complex Numbers',
+        titleMm: 'ကွန်ပလက်စ်ကိန်းများ',
+        pages: 'Pages 1–2',
+        category: 'algebra',
+        file: 'chapter1.html',
+        visualType: '3D De Moivre & Argand Plane',
+        summary: 'i² = -1 ၏ 90° လှည့်ပတ်မှု၊ Argand Plane၊ Conjugate၊ Principal Argument နှင့် 3D De Moivre’s Theorem / n-th Roots များ။'
+      },
+      {
+        id: 'ch2',
+        num: 'Chapter 2',
+        title: 'Mathematical Induction',
+        titleMm: 'သင်္ချာနည်းကျ ဆင်ခြင်သက်သေပြခြင်း',
+        pages: 'Page 3',
+        category: 'algebra',
+        file: 'chapter2.html',
+        visualType: '3D Domino Effect & Visual Proof',
+        summary: 'Initial Step (n=1) နှင့် Inductive Step (k → k+1) တို့ကို 3D Domino Simulation နှင့် စတုရန်းကွက်ပုံစံဖြင့် ရှင်းလင်းချက်။'
+      },
+      {
+        id: 'ch3',
+        num: 'Chapter 3',
+        title: 'Analytical Solid Geometry',
+        titleMm: 'သုံးဖက်မြင် ဂျီသြမေတြီ',
+        pages: 'Pages 4–7',
+        category: 'geometry',
+        file: 'chapter3.html',
+        visualType: '3D Planes, Skew Lines & Sphere',
+        summary: '3D Coordinate Planes (xy, yz, zx)၊ Skew Lines၊ Distance/Midpoint တွက်စက်နှင့် Plane/Sphere ညီမျှခြင်းများ။'
+      },
+      {
+        id: 'ch4',
+        num: 'Chapter 4',
+        title: 'Vector Algebra',
+        titleMm: 'ဗက်တာ အက္ခရာသင်္ချာ',
+        pages: 'Pages 8–14',
+        category: 'geometry',
+        file: 'chapter4.html',
+        visualType: '3D Vector & Cross Product Area',
+        summary: '3D Unit Vectors၊ Dot Product (ထောင့်)၊ Cross Product (a × b) နှင့် Parallelogram Area များကို 3D ဖြင့် လေ့လာခြင်း။'
+      },
+      {
+        id: 'ch5',
+        num: 'Chapter 5',
+        title: 'Permutations & Combinations',
+        titleMm: 'စီစဉ်မှုနှင့် ရွေးချယ်မှု',
+        pages: 'Pages 15–17',
+        category: 'algebra',
+        file: 'chapter5.html',
+        visualType: '3D Subset Cube & Slot Lab',
+        summary: 'AND/OR စည်းမျဉ်းများ၊ ⁿPᵣ နှင့် ⁿCᵣ တွက်စက်၊ Repeated Permutations နှင့် 3D Subset Hypercube (2ⁿ)။'
+      },
+      {
+        id: 'ch6',
+        num: 'Chapter 6',
+        title: 'Conic Sections',
+        titleMm: 'ကတော့ပိုင်းမျဉ်းကွေးများ',
+        pages: 'Pages 17–21',
+        category: 'geometry',
+        file: 'chapter6.html',
+        visualType: '3D Double Cone Slicer',
+        summary: '3D Double Cone ကို Plane ဖြင့်ဖြတ်တောက်ခြင်း (Circle, Ellipse, Parabola, Hyperbola)၊ Parabola ၄ မျိုးနှင့် Rotation of Axes။'
+      },
+      {
+        id: 'ch7',
+        num: 'Chapter 7',
+        title: 'Trigonometric Functions',
+        titleMm: 'တြီဂိုနိုမေတြီ ဖန်ရှင်များ',
+        pages: 'Pages 22–28',
+        category: 'trigo',
+        file: 'chapter7.html',
+        visualType: '3D Helix & 6-Function Grapher',
+        summary: 'Unit Circle မှ 3D Sine/Cosine Helix ဖြစ်ပေါ်ပုံ၊ Trigo ၆ မျိုး၏ ဂရပ်များနှင့် Inverse Trigonometric Functions များ။'
+      },
+      {
+        id: 'diff',
+        num: 'Pre-Ch.8',
+        title: 'Differentiation Rules',
+        titleMm: 'ဒစ်ဖရန်ရှေးရှင်း စည်းမျဉ်းများ',
+        pages: 'Pages 29–30',
+        category: 'calculus',
+        file: 'differentiation.html',
+        visualType: '3D Tangent Plane & Chain Flow',
+        summary: 'Power, Product, Quotient Rules မြန်မာလိုမှတ်စုများ၊ Trigo Derivatives နှင့် 3D Tangent Plane / Chain Rule Flow။'
+      },
+      {
+        id: 'ch8',
+        num: 'Chapter 8',
+        title: 'Logarithmic & Exponential Functions',
+        titleMm: 'လော့ဂရစ်သမ်နှင့် ထပ်ညွှန်းဖန်ရှင်များ',
+        pages: 'Pages 30–34',
+        category: 'calculus',
+        file: 'chapter8.html',
+        visualType: 'Inverse Reflection & Growth/Decay',
+        summary: 'Logarithm နှင့် Exponential ဂရပ်များ၊ Asymptote ရှာနည်း၊ Logarithm ဥပဒေသများနှင့် Differentiation။'
+      },
+      {
+        id: 'ch9',
+        num: 'Chapter 9',
+        title: 'Application of Differentiation',
+        titleMm: 'ဒစ်ဖရန်ရှေးရှင်း အသုံးချမှုများ',
+        pages: 'Pages 35–38',
+        category: 'calculus',
+        file: 'chapter9.html',
+        visualType: '3D Peaks/Valleys & Curve Analyzer',
+        summary: '3D Local Max/Min/Inflection မျက်နှာပြင်၊ Tangent & Normal မျဉ်းများ၊ Concavity နှင့် Linearization Error တွက်စက်။'
+      },
+      {
+        id: 'ch10',
+        num: 'Chapter 10',
+        title: 'Method of Integration',
+        titleMm: 'အင်တီဂရေးရှင်း နည်းလမ်းများ',
+        pages: 'Pages 39–42',
+        category: 'calculus',
+        file: 'chapter10.html',
+        visualType: '3D +C Family & Strategy Selector',
+        summary: '3D F(x)+C မိသားစုနှင့် Riemann Area Bars၊ Substitution, LATE (Parts) နှင့် Partial Fraction Strategy Selector။'
+      },
+      {
+        id: 'ch11',
+        num: 'Chapter 11',
+        title: 'Application of Integration',
+        titleMm: 'အင်တီဂရေးရှင်း အသုံးချမှုများ',
+        pages: 'Pages 43–44',
+        category: 'calculus',
+        file: 'chapter11.html',
+        visualType: '3D Disc & Washer Revolution',
+        summary: 'Curve အောက်နှင့် Curve နှစ်ခုကြား ဧရိယာ Diagram များနှင့် x-ဝင်ရိုးပတ်လည် 3D Disc & Washer Volume of Revolution။'
+      }
+    ];
+
+    const STORAGE_KEY = 'g12_math_studied_v2';
+    let studiedMap = {};
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) studiedMap = JSON.parse(saved);
+    } catch (e) {
+      studiedMap = {};
+    }
+
+    let currentCategory = 'all';
+    let searchQuery = '';
+
+    const gridEl = document.getElementById('chapters-grid');
+    const emptyEl = document.getElementById('empty-state');
+    const progressTextEl = document.getElementById('progress-text');
+    const searchInputEl = document.getElementById('search-input');
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(studiedMap));
+      } catch (e) {}
+    }
+
+    function updateProgressUI() {
+      const count = CHAPTERS.filter(ch => studiedMap[ch.id]).length;
+      progressTextEl.textContent = `${count} / ${CHAPTERS.length}`;
+    }
+
+    function renderChapters() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = CHAPTERS.filter(ch => {
+        const matchCat = currentCategory === 'all' || ch.category === currentCategory;
+        const matchSearch = !q ||
+          ch.num.toLowerCase().includes(q) ||
+          ch.title.toLowerCase().includes(q) ||
+          ch.titleMm.toLowerCase().includes(q) ||
+          ch.summary.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      gridEl.innerHTML = '';
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      filtered.forEach(ch => {
+        const isDone = !!studiedMap[ch.id];
+        const card = document.createElement('article');
+        card.className = `card-hover bg-white rounded-2xl border ${isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} p-5 flex flex-col justify-between`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-50 text-indigo-700'}">
+                ${ch.num}
+              </span>
+              <span class="text-xs text-slate-400 font-medium">${ch.pages}</span>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${ch.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mb-3">${ch.titleMm}</p>
+
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 mb-3">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+              <span>${ch.visualType}</span>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              ${ch.summary}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <a href="${ch.file}" class="flex-1 text-center py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              ဖတ်ရှုမည် (${ch.file})
+            </a>
+            <button type="button" data-toggle="${ch.id}" title="Mark as studied" class="py-2 px-3 rounded-xl border text-xs font-semibold transition ${isDone ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+              ${isDone ? '✓ ပြီး' : 'မှတ်သား'}
+            </button>
+          </div>
+        `;
+        gridEl.appendChild(card);
+      });
+    }
+
+    gridEl.addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-toggle]');
+      if (toggleBtn) {
+        const id = toggleBtn.getAttribute('data-toggle');
+        studiedMap[id] = !studiedMap[id];
+        saveProgress();
+        updateProgressUI();
+        renderChapters();
+      }
+    });
+
+    document.getElementById('filter-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      currentCategory = btn.getAttribute('data-cat');
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+      });
+      btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+      renderChapters();
+    });
+
+    searchInputEl.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderChapters();
+    });
+
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      studiedMap = {};
+      saveProgress();
+      updateProgressUI();
+      renderChapters();
+    });
+
+    updateProgressUI();
+    renderChapters();
+  </script>
+</body>
+</html>
