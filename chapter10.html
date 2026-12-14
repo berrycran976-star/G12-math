@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 10: Method of Integration — 3D &amp; Conceptual Article</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-left: 4px solid #4f46e5;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Chapter 10</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Method of Integration (အင်တီဂရေးရှင်း နည်းလမ်းများ)</h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
+        <a href="#sec-3d-c" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">1. 3D +C Family &amp; Riemann</a>
+        <a href="#sec-strategy" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">2. Method Selector</a>
+        <a href="#sec-groups" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">3. Formula Groups &amp; Errata</a>
+        <a href="#sec-parts" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">4. LATE &amp; Partial Fractions</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+    <!-- Hero Intro -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/30">G-12 Maths • Pages 39–42</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/30">3D +C Family &amp; Strategy Guide</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+        Integration သည် Differentiation ၏ ပြောင်းပြန် (Antiderivative) ဖြစ်သည်
+      </h2>
+      <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-3xl">
+        အင်တီဂရေးရှင်း တွက်ချက်ရာတွင် ဘာကြောင့် <code class="bg-white/15 px-1.5 py-0.5 rounded">+ C</code> ထည့်ရသနည်း၊ Trigo ပုံသေနည်းများ၊ <code class="bg-white/15 px-1.5 py-0.5 rounded">u-Substitution</code>၊ <code class="bg-white/15 px-1.5 py-0.5 rounded">Integration by Parts (LATE)</code> နှင့် <code class="bg-white/15 px-1.5 py-0.5 rounded">Partial Fractions</code> တို့ကို ဘယ်အချိန် ဘယ်နည်းသုံးရမည်ကို 3D နှင့် Strategy Selector ဖြင့် လေ့လာနိုင်ပါသည်။
+      </p>
+    </section>
+
+    <!-- Section 1: 3D +C Family & Riemann Bars -->
+    <section id="sec-3d-c" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 1 • 3D Interactive Visualizer</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-0.5">3D Antiderivative Family (F(x) + C) နှင့် Riemann Area Bars</h3>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-int-family" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">1. Why "+ C"? (3D Family)</button>
+          <button id="btn-int-riemann" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">2. 3D Area Bars</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <div class="lg:col-span-2 relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 h-80 sm:h-96">
+          <div id="int-3d" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Drag to Rotate 3D • Scroll to Zoom
+          </div>
+          <div id="int-legend" class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-slate-200 text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Different C values shift F(x) vertically without changing slope!
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-4 text-xs">
+          <div id="int-panel-family" class="space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">ဘာကြောင့် + C ထည့်ရသလဲ။</h4>
+            <p class="text-slate-600 leading-relaxed">
+              <code class="font-mono">d/dx(x² + C) = 2x</code> ဖြစ်သောကြောင့် <code class="font-mono">C = -2, -1, 0, 1, 2</code> အားလုံးသည် x တစ်ခုတည်းတွင် <strong>တူညီသော Slope</strong> ရှိကြသည်။ ထို့ကြောင့် <code class="font-mono">∫2x dx = x² + C</code> ဟု မျဉ်းကွေးမိသားစုတစ်ခုလုံးကို ကိုယ်စားပြုရေးရသည်။
+            </p>
+          </div>
+
+          <div id="int-panel-riemann" class="hidden space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">3D Area Bars (Slices N)</h4>
+            <label class="block">
+              <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                <span>Number of Slices (N):</span>
+                <span id="riemann-n-val" class="text-indigo-600 font-mono">8</span>
+              </div>
+              <input id="riemann-n" type="range" min="4" max="24" step="2" value="8" class="w-full accent-indigo-600" />
+            </label>
+            <p class="text-slate-600 leading-relaxed">
+              N များလာလေ ထောင့်မှန်စတုဂံအတုံးလေးများ ပိုမိုသေးငယ်လာပြီး Curve အောက်ရှိ ဧရိယာအစစ်နှင့် ထပ်တူကျလာလေ ဖြစ်သည်။
+            </p>
+          </div>
+
+          <div class="formula-box p-3 rounded-xl font-mono text-indigo-900">
+            ∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C &nbsp;(n ≠ -1)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Integration Strategy Selector -->
+    <section id="sec-strategy" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 2 • Pages 40–42</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">ပုစ္ဆာပုံစံကိုကြည့်၍ တွက်နည်းရွေးချယ်ခြင်း (Strategy Selector)</h3>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-st="0" class="strat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">∫ sin²x dx</button>
+        <button type="button" data-st="1" class="strat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">∫ sin 3x cos 2x dx</button>
+        <button type="button" data-st="2" class="strat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">∫ 2x e^(x²) dx</button>
+        <button type="button" data-st="3" class="strat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">∫ x ln x dx</button>
+        <button type="button" data-st="4" class="strat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">∫ 1 / [(x-1)(x-2)] dx</button>
+      </div>
+
+      <div id="strat-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm"></div>
+    </section>
+
+    <!-- Section 3: Formula Groups & Errata -->
+    <section id="sec-groups" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 3 • Pages 39–40</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Integration Groups 1, 2, 3 နှင့် PDF အမှားပြင်ဆင်ချက်များ</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-sans font-bold text-indigo-950 text-sm">Group 1 &amp; 2</div>
+          <div>∫ 1/x dx = ln|x| + C &nbsp;(x ≠ 0)</div>
+          <div>∫ 1/(ax+b) dx = (1/a)ln|ax+b| + C</div>
+          <div>∫ e^(px+q) dx = (1/p)e^(px+q) + C</div>
+          <div>∫ aˣ dx = aˣ / ln(a) + C</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-sans font-bold text-indigo-950 text-sm">Group 3 (Trigo)</div>
+          <div>∫ sin x dx = -cos x + C</div>
+          <div>∫ cos x dx = sin x + C</div>
+          <div>∫ sec²x dx = tan x + C</div>
+          <div>∫ tan x dx = -ln|cos x| + C</div>
+          <div class="text-emerald-700 font-bold">∫ sec x dx = +ln|sec x + tan x| + C</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 font-sans space-y-1.5 text-amber-950">
+          <div class="font-bold text-sm">PDF Pages 39, 40, 42 ပြင်ဆင်ချက်:</div>
+          <div>1. Page 39: <code class="font-mono">∫ 1/x dx</code> ဘေးတွင် <code class="font-mono">x ≠ 0</code> ဖြစ်ရမည် (x ≠ -1 မဟုတ်)။</div>
+          <div>2. Page 40: <code class="font-mono">∫ sec x dx = +ln|sec x + tan x| + C</code> ဖြစ်ရမည် (အနုတ်မပါ)။</div>
+          <div>3. Page 42: <code class="font-mono">(x-a)(x-b)²</code> တွင် <code class="font-mono">A/(x-a) + B/(x-b) + C/(x-b)²</code> ဖြစ်ရမည်။</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: LATE & Partial Fractions -->
+    <section id="sec-parts" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 4 • Pages 41–42</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Integration by Parts (LATE) နှင့် Partial Fraction ပုံစံ ၃ မျိုး</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="formula-box p-4 rounded-xl space-y-2">
+          <div class="font-bold text-indigo-950">Integration by Parts: ∫ u dv = uv - ∫ v du</div>
+          <div class="text-xs text-slate-700">
+            <strong>u ရွေးချယ်ရန် LATE အစဉ်:</strong><br/>
+            <strong>L</strong>ogarithm → <strong>A</strong>lgebra → <strong>T</strong>rigo → <strong>E</strong>xponential<br/>
+            (u ကို differentiate လုပ်ပြီး dv ကို integrate လုပ်ပါ)
+          </div>
+        </div>
+
+        <div class="formula-box p-4 rounded-xl space-y-1.5 font-mono text-xs">
+          <div class="font-sans font-bold text-indigo-950 text-sm">Partial Fractions (Degree Numerator &lt; Denominator):</div>
+          <div>• (x - a)(x - b) → A/(x-a) + B/(x-b)</div>
+          <div>• (x - a)² → A/(x-a) + B/(x-a)²</div>
+          <div>• (x - a)(x - b)² → A/(x-a) + B/(x-b) + C/(x-b)²</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 3D +C Family & Riemann Bars (Three.js)
+    // ==========================================
+    const intContainer = document.getElementById('int-3d');
+    const legendEl = document.getElementById('int-legend');
+    const riemannSlider = document.getElementById('riemann-n');
+    const riemannVal = document.getElementById('riemann-n-val');
+
+    let scene, camera, renderer, intGroup;
+    let mode = 'family';
+    let camTheta = 0.72, camPhi = 1.05, camRadius = 8.5;
+    let isDragging = false, prevX = 0, prevY = 0;
+
+    function initInt3D() {
+      if (typeof THREE === 'undefined') return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x020617);
+
+      const w = intContainer.clientWidth || 520;
+      const h = intContainer.clientHeight || 360;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      updateCam();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      intContainer.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.85);
+      dl.position.set(5, 10, 7);
+      scene.add(dl);
+
+      const grid = new THREE.GridHelper(10, 10, 0x334155, 0x1e293b);
+      grid.position.y = -2.0;
+      scene.add(grid);
+
+      intGroup = new THREE.Group();
+      scene.add(intGroup);
+
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        camTheta -= (e.clientX - prevX) * 0.008;
+        camPhi = Math.max(0.25, Math.min(2.6, camPhi - (e.clientY - prevY) * 0.008));
+        prevX = e.clientX; prevY = e.clientY;
+        updateCam();
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        camRadius = Math.max(4.5, Math.min(14, camRadius + e.deltaY * 0.006));
+        updateCam();
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const nw = intContainer.clientWidth;
+        const nh = intContainer.clientHeight;
+        if (nw > 0 && nh > 0 && renderer) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      rebuildInt3D();
+      animate();
+    }
+
+    function updateCam() {
+      if (!camera) return;
+      camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.position.y = camRadius * Math.cos(camPhi);
+      camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function rebuildInt3D() {
+      if (!intGroup) return;
+      while (intGroup.children.length > 0) intGroup.remove(intGroup.children[0]);
+
+      if (mode === 'family') {
+        legendEl.textContent = 'Different C values shift F(x) vertically without changing slope!';
+        const cVals = [-1.5, -0.75, 0, 0.75, 1.5];
+        const colors = [0x64748b, 0x38bdf8, 0xf59e0b, 0x10b981, 0x6366f1];
+
+        cVals.forEach((c, idx) => {
+          const pts = [];
+          for (let x = -2.0; x <= 2.0; x += 0.1) {
+            pts.push(new THREE.Vector3(x * 1.4, 0.45 * x * x + c - 0.5, (idx - 2) * 0.8));
+          }
+          intGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(pts),
+            new THREE.LineBasicMaterial({ color: colors[idx] })
+          ));
+        });
+      } else {
+        const N = parseInt(riemannSlider.value, 10);
+        riemannVal.textContent = N;
+        legendEl.textContent = `Riemann Sum with ${N} 3D Slices under y = 0.5x² + 0.5`;
+
+        const dx = 4.0 / N;
+        for (let i = 0; i < N; i++) {
+          const x = -2.0 + (i + 0.5) * dx;
+          const h = 0.5 * x * x + 0.5;
+          const geo = new THREE.BoxGeometry(dx * 0.9, h, 0.9);
+          const mesh = new THREE.Mesh(
+            geo,
+            new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x4f46e5 : 0x6366f1 })
+          );
+          mesh.position.set(x * 1.2, -2.0 + h / 2, 0);
+          intGroup.add(mesh);
+        }
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    document.getElementById('btn-int-family').addEventListener('click', () => {
+      mode = 'family';
+      document.getElementById('btn-int-family').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+      document.getElementById('btn-int-riemann').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      document.getElementById('int-panel-family').classList.remove('hidden');
+      document.getElementById('int-panel-riemann').classList.add('hidden');
+      rebuildInt3D();
+    });
+
+    document.getElementById('btn-int-riemann').addEventListener('click', () => {
+      mode = 'riemann';
+      document.getElementById('btn-int-riemann').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+      document.getElementById('btn-int-family').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      document.getElementById('int-panel-riemann').classList.remove('hidden');
+      document.getElementById('int-panel-family').classList.add('hidden');
+      rebuildInt3D();
+    });
+
+    riemannSlider.addEventListener('input', rebuildInt3D);
+    window.addEventListener('load', initInt3D);
+
+    // ==========================================
+    // 2. Integration Strategy Selector
+    // ==========================================
+    const STRATEGIES = [
+      {
+        method: 'Double Angle Formula (Page 40)',
+        why: 'sin²x သို့မဟုတ် cos²x ပါလျှင် နှစ်ထပ်ကို တစ်ထပ်ဖြစ်အောင် ပြောင်းရသည်။',
+        steps: 'sin²x = (1 - cos 2x)/2 → ∫ (1 - cos 2x)/2 dx = x/2 - (sin 2x)/4 + C'
+      },
+      {
+        method: 'Product to Sum (Pages 40–41)',
+        why: 'ထောင့်နှစ်ခုမတူသော Trigo နှစ်ခုမြှောက်ထားလျှင် ရှေ့မှာ ½ × 2 ထည့်၍ Product-to-Sum သုံးပါ။',
+        steps: '½ ∫ 2 sin 3x cos 2x dx = ½ ∫ (sin 5x + sin x) dx = -cos(5x)/10 - cos(x)/2 + C'
+      },
+      {
+        method: 'u-Substitution Method (Page 41)',
+        why: 'x² ၏ derivative 2x ပါနေသောကြောင့် u = x² ထားလိုက်လျှင် du = 2x dx ဖြစ်သွားသည်။',
+        steps: 'Let u = x², du = 2x dx → ∫ eᵘ du = e^(x²) + C'
+      },
+      {
+        method: 'Integration by Parts - LATE (Page 41)',
+        why: 'မတူညီသော Function နှစ်ခု (Algebra × Log) မြှောက်ထားသောကြောင့် LATE အရ u = ln x, dv = x dx ထားပါ။',
+        steps: 'u = ln x, v = x²/2 → (x²/2)ln x - ∫ (x²/2)(1/x) dx = (x²/2)ln x - x²/4 + C'
+      },
+      {
+        method: 'Partial Fraction Method (Page 42)',
+        why: 'Rational function ဖြစ်ပြီး ပိုင်းဝေ degree < ပိုင်းခြေ degree ဖြစ်သောကြောင့် ခွဲထုတ်ပါ။',
+        steps: 'A/(x-1) + B/(x-2) → A = -1, B = 1 → -ln|x-1| + ln|x-2| + C'
+      }
+    ];
+
+    function renderStrat(idx) {
+      const s = STRATEGIES[idx];
+      document.getElementById('strat-box').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-white border border-indigo-200">
+          <div class="text-[11px] font-bold text-indigo-600 uppercase mb-1">ရွေးချယ်ရမည့် နည်းလမ်း</div>
+          <div class="font-bold text-slate-900">${s.method}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white border border-emerald-200">
+          <div class="text-[11px] font-bold text-emerald-600 uppercase mb-1">ဘာကြောင့် သုံးရသလဲ</div>
+          <div class="text-slate-700">${s.why}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-600 text-white">
+          <div class="text-[11px] font-bold text-indigo-200 uppercase mb-1">တွက်ချက်မှု အဆင့်</div>
+          <div class="font-mono text-xs">${s.steps}</div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.strat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.strat-btn').forEach(b => {
+          b.className = 'strat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
+        });
+        btn.className = 'strat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+        renderStrat(parseInt(btn.getAttribute('data-st'), 10));
+      });
+    });
+    renderStrat(0);
+  </script>
+</body>
+</html>
