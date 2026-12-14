@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 3: Analytical Solid Geometry — 3D &amp; Conceptual Article</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-left: 4px solid #4f46e5;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Chapter 3</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Analytical Solid Geometry (သုံးဖက်မြင် ဂျီသြမေတြီ)</h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
+        <a href="#sec-3d-explorer" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">1. 3D Space Explorer</a>
+        <a href="#sec-planes" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">2. Planes &amp; Mnemonics</a>
+        <a href="#sec-lines" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">3. Distance, Line &amp; Skew</a>
+        <a href="#sec-sphere" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">4. Plane &amp; Sphere</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+    <!-- Hero Intro -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/30">G-12 Maths • Pages 4–7</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/30">Interactive 3D Lab</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+        2D မှ 3D Space (x, y, z) သို့ ချဲ့ထွင်မြင်ယောင်ခြင်း
+      </h2>
+      <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-3xl">
+        သုံးဖက်မြင် ဟင်းလင်းပြင် (3D Space) တွင် အမှတ်တစ်ခုကို <code class="bg-white/15 px-1.5 py-0.5 rounded">(x, y, z)</code> ဖြင့် သတ်မှတ်ပြီး မျဉ်းပြား (Planes)၊ မျဉ်းဖြောင့် (Lines)၊ Skew Lines နှင့် စက်လုံး (Spheres) များကို ညီမျှခြင်းများဖြင့် ဖော်ပြပါသည်။ အောက်ပါ 3D Explorer တွင် ဝင်ရိုးများကို လှည့်ပတ်ကြည့်ရှုနိုင်ပါသည်။
+      </p>
+    </section>
+
+    <!-- Section 1: Interactive 3D Solid Geometry Lab -->
+    <section id="sec-3d-explorer" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 1 • Interactive 3D Lab</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-0.5">3D Planes, Skew Lines နှင့် Sphere မြင်ကွင်း</h3>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-3dtab="planes" class="tab3d-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">1. Planes &amp; Line</button>
+          <button type="button" data-3dtab="lines" class="tab3d-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">2. Skew &amp; Parallel</button>
+          <button type="button" data-3dtab="sphere" class="tab3d-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">3. Sphere &amp; Plane</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <!-- 3D Viewport -->
+        <div class="lg:col-span-2 relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 h-80 sm:h-96">
+          <div id="solid-3d" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Drag to Rotate 3D • Scroll to Zoom
+          </div>
+          <div id="solid-legend" class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-slate-200 text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Red: x-axis | Green: y-axis | Blue: z-axis
+          </div>
+        </div>
+
+        <!-- 3D Controls Panel -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+          <div id="controls-planes" class="space-y-3 text-xs">
+            <h4 class="font-bold text-slate-900 text-sm">Coordinate Planes (Pages 4–5)</h4>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-xy" type="checkbox" checked class="accent-indigo-600" />
+              <span>Show xy-plane (z = 0)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-yz" type="checkbox" class="accent-emerald-600" />
+              <span>Show yz-plane (x = 0)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-zx" type="checkbox" class="accent-amber-600" />
+              <span>Show zx-plane (y = 0)</span>
+            </label>
+            <hr class="border-slate-200" />
+            <label class="block">
+              <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                <span>Parallel Plane (z = c):</span>
+                <span id="val-zc" class="text-indigo-600 font-mono">1.5</span>
+              </div>
+              <input id="slider-zc" type="range" min="-2.5" max="2.5" step="0.5" value="1.5" class="w-full accent-indigo-600" />
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-perp-line" type="checkbox" checked class="accent-rose-600" />
+              <span>Perpendicular line to xy-plane (x=1, y=1)</span>
+            </label>
+          </div>
+
+          <div id="controls-lines" class="hidden space-y-3 text-xs">
+            <h4 class="font-bold text-slate-900 text-sm">Lines in 3D Space (Page 6)</h4>
+            <p class="text-slate-600">3D ကို လှည့်ကြည့်ပါ — Skew lines များသည် မပြိုင်သော်လည်း တစ်ခုနှင့်တစ်ခု ဖြတ်မသွားပါ။</p>
+            <div class="space-y-2">
+              <button type="button" data-linemode="skew" class="linemode-btn w-full py-2 px-3 rounded-xl bg-indigo-600 text-white font-semibold">Skew Lines (မပြိုင်၊ မဖြတ်)</button>
+              <button type="button" data-linemode="parallel" class="linemode-btn w-full py-2 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold">Parallel Lines (အပြိုင်)</button>
+              <button type="button" data-linemode="perp" class="linemode-btn w-full py-2 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold">Perpendicular Lines (ထောင့်မှန်)</button>
+            </div>
+          </div>
+
+          <div id="controls-sphere" class="hidden space-y-3 text-xs">
+            <h4 class="font-bold text-slate-900 text-sm">Sphere &amp; Plane (Page 7)</h4>
+            <label class="block">
+              <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                <span>Sphere Radius (r):</span>
+                <span id="val-sr" class="text-indigo-600 font-mono">1.8</span>
+              </div>
+              <input id="slider-sr" type="range" min="0.8" max="2.6" step="0.2" value="1.8" class="w-full accent-indigo-600" />
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-cutplane" type="checkbox" checked class="accent-amber-600" />
+              <span>Show Plane (ax + by + cz = d)</span>
+            </label>
+          </div>
+
+          <div id="solid-readout" class="bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+            xy-plane (z = 0) နှင့် အပြိုင်ဖြစ်သော Plane ညီမျှခြင်းမှာ <strong>z = 1.5</strong> ဖြစ်သည်။
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Coordinate Planes & Burmese Mnemonics -->
+    <section id="sec-planes" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 2 • Pages 4–5</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Coordinate Planes နှင့် မှတ်သားရလွယ်ကူသော စည်းမျဉ်းများ</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+          <div class="font-bold text-indigo-950">1. Plane က Plane နဲ့ အပြိုင်ဖြစ်နေရင် “မပါတာကို ထုတ်ရေး”</div>
+          <p class="text-slate-700">• <strong>xy-plane</strong> နဲ့ အပြိုင် → <code class="font-mono font-semibold text-indigo-700">z = c</code> (x, y ပါပြီး z မပါသောကြောင့် z ကို ထုတ်ရေး)</p>
+          <p class="text-slate-700">• <strong>yz-plane</strong> နဲ့ အပြိုင် → <code class="font-mono font-semibold text-indigo-700">x = a</code></p>
+          <p class="text-slate-700">• <strong>zx-plane</strong> နဲ့ အပြိုင် → <code class="font-mono font-semibold text-indigo-700">y = b</code></p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+          <div class="font-bold text-emerald-950">2. Line က Plane ပေါ်မှာ ထောင့်မှန်ကျရင် “ပါတာကို ထုတ်ရေး”</div>
+          <p class="text-slate-700">• <strong>xy-plane</strong> ကို ထောင့်မှန်ကျ → <code class="font-mono font-semibold text-emerald-700">x = a, y = b</code> (z တန်ဖိုး ပြောင်းလဲနိုင်)</p>
+          <p class="text-slate-700">• <strong>yz-plane</strong> ကို ထောင့်မှန်ကျ → <code class="font-mono font-semibold text-emerald-700">y = b, z = c</code></p>
+          <p class="text-slate-700">• <strong>zx-plane</strong> ကို ထောင့်မှန်ကျ → <code class="font-mono font-semibold text-emerald-700">x = a, z = c</code></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Distance, Midpoint & Line Calculator -->
+    <section id="sec-lines" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 3 • Pages 5–7</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Distance, Midpoint နှင့် 3D မျဉ်းညီမျှခြင်း တွက်စက်</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 text-xs">
+          <div class="font-bold text-slate-800">P(x₁, y₁, z₁) နှင့် Q(x₂, y₂, z₂) တန်ဖိုးများ ထည့်သွင်းပါ:</div>
+          <div class="grid grid-cols-3 gap-2">
+            <label>P x₁ <input id="px1" type="number" value="1" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+            <label>P y₁ <input id="py1" type="number" value="2" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+            <label>P z₁ <input id="pz1" type="number" value="3" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+            <label>Q x₂ <input id="qx2" type="number" value="4" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+            <label>Q y₂ <input id="qy2" type="number" value="6" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+            <label>Q z₂ <input id="qz2" type="number" value="3" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-mono" /></label>
+          </div>
+          <div id="calc-output" class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5 font-mono text-xs"></div>
+        </div>
+
+        <div class="space-y-3 text-xs sm:text-sm text-slate-700">
+          <div class="formula-box p-4 rounded-xl space-y-1.5">
+            <div class="font-bold text-indigo-950">Line &amp; Angle Formulae (Pages 5–6):</div>
+            <div>• Directed values: <code class="font-mono">&lt;l, m, n&gt; = &lt;x₂-x₁, y₂-y₁, z₂-z₁&gt;</code></div>
+            <div>• Symmetric form: <code class="font-mono">(x-x₁)/l = (y-y₁)/m = (z-z₁)/n</code></div>
+            <div>• Angle: <code class="font-mono">cos∠PAQ = (l₁l₂+m₁m₂+n₁n₂) / (√(l₁²+m₁²+n₁²)√(l₂²+m₂²+n₂²))</code></div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 space-y-1">
+            <div><strong>PDF Page 6 &amp; 7 အမှားပြင်ဆင်ချက်:</strong></div>
+            <div>1. Page 7 Midpoint တွင် <code class="font-mono">((x₁+x₂)/2 , (y₁+y₂)/2 , (z₁+z₂)/2)</code> ဟု ကော်မာ (,) ဖြင့်သာ ရေးရပါမည် (+ မဟုတ်ပါ)။</div>
+            <div>2. Page 6 Skew lines ဖြစ်ရန် Direction ratios မတူရုံသာမက မျဉ်းနှစ်ကြောင်း <strong>intersect မဖြစ်ရ</strong> ပါ။</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Planes & Spheres Summary -->
+    <section id="sec-sphere" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 4 • Page 7</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Planes နှင့် Spheres ညီမျှခြင်းများ</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="formula-box p-4 rounded-xl space-y-2">
+          <div class="font-bold text-indigo-950">Cartesian Plane Equation</div>
+          <div class="font-mono text-base font-bold text-indigo-700">ax + by + cz = d</div>
+          <div class="text-slate-600 text-xs">
+            ဤတွင် <code class="font-mono">a = m₁n₂ - m₂n₁</code>, <code class="font-mono">b = n₁l₂ - n₂l₁</code>, <code class="font-mono">c = l₁m₂ - l₂m₁</code> သည် Plane ၏ Normal vector (ထောင့်မှန်ဗက်တာ) ဖြစ်သည်။
+          </div>
+        </div>
+
+        <div class="formula-box p-4 rounded-xl space-y-2">
+          <div class="font-bold text-indigo-950">Equation of a Sphere</div>
+          <div class="font-mono text-base font-bold text-indigo-700">(x - x₁)² + (y - y₁)² + (z - z₁)² = r²</div>
+          <div class="text-slate-600 text-xs">
+            Center <code class="font-mono">(x₁, y₁, z₁)</code> မှ Sphere မျက်နှာပြင်ပေါ်ရှိ မည်သည့်အမှတ် <code class="font-mono">(x, y, z)</code> မဆို အကွာအဝေးသည် radius <code class="font-mono">r</code> နှင့် ညီမျှသည်။
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 3D Solid Geometry Lab (Three.js)
+    // ==========================================
+    const solidContainer = document.getElementById('solid-3d');
+    const readoutEl = document.getElementById('solid-readout');
+
+    let scene, camera, renderer, dynamicGroup;
+    let activeTab = 'planes';
+    let lineMode = 'skew';
+    let camTheta = 0.78, camPhi = 1.05, camRadius = 9.0;
+    let isDragging = false, prevX = 0, prevY = 0;
+
+    function init3D() {
+      if (typeof THREE === 'undefined') return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x020617);
+
+      const w = solidContainer.clientWidth || 520;
+      const h = solidContainer.clientHeight || 360;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      updateCam();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      solidContainer.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.85);
+      dl.position.set(6, 10, 8);
+      scene.add(dl);
+
+      // Axes: Red = X, Green = Y (Math Y -> Three Z), Blue = Z (Math Z -> Three Y)
+      const addAxis = (p1, p2, color) => {
+        const g = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+        scene.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color })));
+      };
+      addAxis(new THREE.Vector3(-4, 0, 0), new THREE.Vector3(4, 0, 0), 0xef4444); // X
+      addAxis(new THREE.Vector3(0, 0, -4), new THREE.Vector3(0, 0, 4), 0x10b981); // Y
+      addAxis(new THREE.Vector3(0, -4, 0), new THREE.Vector3(0, 4, 0), 0x3b82f6); // Z
+
+      dynamicGroup = new THREE.Group();
+      scene.add(dynamicGroup);
+
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        camTheta -= (e.clientX - prevX) * 0.008;
+        camPhi = Math.max(0.2, Math.min(2.8, camPhi - (e.clientY - prevY) * 0.008));
+        prevX = e.clientX; prevY = e.clientY;
+        updateCam();
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        camRadius = Math.max(4.5, Math.min(16, camRadius + e.deltaY * 0.006));
+        updateCam();
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const nw = solidContainer.clientWidth;
+        const nh = solidContainer.clientHeight;
+        if (nw > 0 && nh > 0 && renderer) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      rebuildScene();
+      animate();
+    }
+
+    function updateCam() {
+      if (!camera) return;
+      camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.position.y = camRadius * Math.cos(camPhi);
+      camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function addLine3D(p1, p2, color) {
+      const g = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      dynamicGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color })));
+    }
+
+    function rebuildScene() {
+      if (!dynamicGroup) return;
+      while (dynamicGroup.children.length > 0) dynamicGroup.remove(dynamicGroup.children[0]);
+
+      if (activeTab === 'planes') {
+        const planeGeo = new THREE.PlaneGeometry(5, 5);
+        if (document.getElementById('chk-xy').checked) {
+          const m = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.28, side: THREE.DoubleSide }));
+          m.rotation.x = Math.PI / 2;
+          dynamicGroup.add(m);
+        }
+        if (document.getElementById('chk-yz').checked) {
+          const m = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.28, side: THREE.DoubleSide }));
+          m.rotation.y = Math.PI / 2;
+          dynamicGroup.add(m);
+        }
+        if (document.getElementById('chk-zx').checked) {
+          const m = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.28, side: THREE.DoubleSide }));
+          dynamicGroup.add(m);
+        }
+
+        const zc = parseFloat(document.getElementById('slider-zc').value);
+        document.getElementById('val-zc').textContent = zc.toFixed(1);
+        const parallelPlane = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+        parallelPlane.rotation.x = Math.PI / 2;
+        parallelPlane.position.y = zc;
+        dynamicGroup.add(parallelPlane);
+
+        if (document.getElementById('chk-perp-line').checked) {
+          addLine3D(new THREE.Vector3(1, -3, 1), new THREE.Vector3(1, 3, 1), 0xf43f5e);
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+          dot.position.set(1, zc, 1);
+          dynamicGroup.add(dot);
+        }
+        readoutEl.innerHTML = `xy-plane (z = 0) နှင့် အပြိုင်ဖြစ်သော Plane ညီမျှခြင်းမှာ <strong>z = ${zc.toFixed(1)}</strong> ဖြစ်ပြီး ထောင့်မှန်မျဉ်းမှာ <strong>x = 1, y = 1</strong> ဖြစ်သည်။`;
+      } else if (activeTab === 'lines') {
+        if (lineMode === 'skew') {
+          addLine3D(new THREE.Vector3(-3, 1.2, -1), new THREE.Vector3(3, 1.2, 1), 0x818cf8);
+          addLine3D(new THREE.Vector3(-1, -1.0, -3), new THREE.Vector3(1, -1.0, 3), 0xf59e0b);
+          readoutEl.innerHTML = `<strong>Skew Lines:</strong> အပြာမျဉ်း (z=1.2) နှင့် အဝါမျဉ်း (z=-1.0) တို့သည် မပြိုင်သော်လည်း 3D တွင် <strong>လုံးဝဖြတ်မသွားပါ</strong>။`;
+        } else if (lineMode === 'parallel') {
+          addLine3D(new THREE.Vector3(-3, 1, -2), new THREE.Vector3(3, 2, 2), 0x818cf8);
+          addLine3D(new THREE.Vector3(-3, -1, -2), new THREE.Vector3(3, 0, 2), 0x10b981);
+          readoutEl.innerHTML = `<strong>Parallel Lines:</strong> Direction ratios <code class="font-mono">l₁/l₂ = m₁/m₂ = n₁/n₂</code> ညီမျှသောကြောင့် အပြိုင်ဖြစ်သည်။`;
+        } else {
+          addLine3D(new THREE.Vector3(-3, 0, 0), new THREE.Vector3(3, 0, 0), 0x818cf8);
+          addLine3D(new THREE.Vector3(0, -3, 0), new THREE.Vector3(0, 3, 0), 0xf43f5e);
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+          dynamicGroup.add(dot);
+          readoutEl.innerHTML = `<strong>Perpendicular Lines:</strong> <code class="font-mono">l₁l₂ + m₁m₂ + n₁n₂ = 0</code> ဖြစ်ပြီး 90° ထောင့်မှန်ဖြတ်သွားသည်။`;
+        }
+      } else if (activeTab === 'sphere') {
+        const r = parseFloat(document.getElementById('slider-sr').value);
+        document.getElementById('val-sr').textContent = r.toFixed(1);
+        const sph = new THREE.Mesh(
+          new THREE.SphereGeometry(r, 24, 18),
+          new THREE.MeshStandardMaterial({ color: 0x4f46e5, wireframe: true })
+        );
+        dynamicGroup.add(sph);
+
+        if (document.getElementById('chk-cutplane').checked) {
+          const p = new THREE.Mesh(
+            new THREE.PlaneGeometry(5.5, 5.5),
+            new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+          );
+          p.rotation.x = Math.PI / 2.6;
+          p.rotation.y = 0.4;
+          dynamicGroup.add(p);
+        }
+        readoutEl.innerHTML = `<strong>Sphere:</strong> Center (0,0,0), Radius r = ${r.toFixed(1)} → <code class="font-mono">x² + y² + z² = ${(r * r).toFixed(2)}</code>`;
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    document.querySelectorAll('.tab3d-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.getAttribute('data-3dtab');
+        document.querySelectorAll('.tab3d-btn').forEach(b => {
+          b.className = 'tab3d-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+        btn.className = 'tab3d-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+
+        document.getElementById('controls-planes').classList.toggle('hidden', activeTab !== 'planes');
+        document.getElementById('controls-lines').classList.toggle('hidden', activeTab !== 'lines');
+        document.getElementById('controls-sphere').classList.toggle('hidden', activeTab !== 'sphere');
+        rebuildScene();
+      });
+    });
+
+    document.querySelectorAll('.linemode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lineMode = btn.getAttribute('data-linemode');
+        document.querySelectorAll('.linemode-btn').forEach(b => {
+          b.className = 'linemode-btn w-full py-2 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold';
+        });
+        btn.className = 'linemode-btn w-full py-2 px-3 rounded-xl bg-indigo-600 text-white font-semibold';
+        rebuildScene();
+      });
+    });
+
+    ['chk-xy', 'chk-yz', 'chk-zx', 'slider-zc', 'chk-perp-line', 'slider-sr', 'chk-cutplane'].forEach(id => {
+      document.getElementById(id).addEventListener('input', rebuildScene);
+    });
+
+    window.addEventListener('load', init3D);
+
+    // ==========================================
+    // 2. Distance, Midpoint & Line Calculator
+    // ==========================================
+    const calcInputs = ['px1', 'py1', 'pz1', 'qx2', 'qy2', 'qz2'];
+    const calcOut = document.getElementById('calc-output');
+
+    function updateCalc() {
+      const x1 = parseFloat(document.getElementById('px1').value) || 0;
+      const y1 = parseFloat(document.getElementById('py1').value) || 0;
+      const z1 = parseFloat(document.getElementById('pz1').value) || 0;
+      const x2 = parseFloat(document.getElementById('qx2').value) || 0;
+      const y2 = parseFloat(document.getElementById('qy2').value) || 0;
+      const z2 = parseFloat(document.getElementById('qz2').value) || 0;
+
+      const l = x2 - x1, m = y2 - y1, n = z2 - z1;
+      const dist = Math.sqrt(l * l + m * m + n * n).toFixed(2);
+      const mx = ((x1 + x2) / 2).toFixed(1);
+      const my = ((y1 + y2) / 2).toFixed(1);
+      const mz = ((z1 + z2) / 2).toFixed(1);
+
+      calcOut.innerHTML = `
+        <div><span class="text-slate-500">Directed &lt;PQ&gt;:</span> <strong class="text-indigo-700">&lt;${l}, ${m}, ${n}&gt;</strong></div>
+        <div><span class="text-slate-500">Distance PQ:</span> <strong class="text-emerald-700">√(${l*l + m*m + n*n}) ≈ ${dist}</strong></div>
+        <div><span class="text-slate-500">Midpoint:</span> <strong class="text-amber-700">(${mx}, ${my}, ${mz})</strong></div>
+        <div><span class="text-slate-500">Line (Parametric):</span> (${x1}+${l}k, ${y1}+${m}k, ${z1}+${n}k)</div>
+      `;
+    }
+
+    calcInputs.forEach(id => document.getElementById(id).addEventListener('input', updateCalc));
+    updateCalc();
+  </script>
+</body>
+</html>
