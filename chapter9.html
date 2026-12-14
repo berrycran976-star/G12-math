@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 9: Application of Differentiation — 3D &amp; Conceptual Article</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-left: 4px solid #4f46e5;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Chapter 9</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Application of Differentiation (ဒစ်ဖရန်ရှေးရှင်း အသုံးချမှုများ)</h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
+        <a href="#sec-3d-peaks" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">1. 3D Peaks &amp; Valleys</a>
+        <a href="#sec-tangent-lab" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">2. Tangent, Normal &amp; Concavity</a>
+        <a href="#sec-tests" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">3. 1st &amp; 2nd Derivative Tests</a>
+        <a href="#sec-linear" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">4. Linearization &amp; Error</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+    <!-- Hero Intro -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/30">G-12 Maths • Pages 35–38</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/30">3D Surface + Curve Analyzer</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+        တောင်ထိပ် (Max)၊ ချိုင့်ဝှမ်း (Min)၊ Tangent/Normal နှင့် Concavity
+      </h2>
+      <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-3xl">
+        First Derivative (<code class="bg-white/15 px-1.5 py-0.5 rounded">f’(x)</code>) သည် မျဉ်းကွေး၏ အတက်အကျနှင့် Tangent စောင်းနှုန်းကို ပြောပြပြီး Second Derivative (<code class="bg-white/15 px-1.5 py-0.5 rounded">f’’(x)</code>) သည် မျဉ်းကွေး၏ <strong>ခွက်ပုံ (Concavity)</strong> နှင့် Inflection Point ကို ဆုံးဖြတ်ပေးပါသည်။
+      </p>
+    </section>
+
+    <!-- Section 1: 3D Peaks, Valleys & Saddle Surface -->
+    <section id="sec-3d-peaks" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 1 • 3D Landscape</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">3D မျက်နှာပြင်ပေါ်ရှိ Local Maximum, Local Minimum နှင့် Inflection</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <div class="lg:col-span-2 relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 h-80 sm:h-96">
+          <div id="peaks-3d" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Drag to Rotate 3D • Scroll to Zoom
+          </div>
+          <div class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-slate-200 text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Red: Local Max | Emerald: Local Min | Amber: Saddle/Inflection
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-4 text-xs">
+          <div class="space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">3D Critical Points လမ်းညွှန်</h4>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+              <strong>Local Maximum (အနီရောင်):</strong> တောင်ထိပ်နေရာ — f’(c) = 0 နှင့် f’’(c) &lt; 0 (အောက်ဘက်ခွက်)
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+              <strong>Local Minimum (အစိမ်းရောင်):</strong> ချိုင့်ဝှမ်းနေရာ — f’(c) = 0 နှင့် f’’(c) &gt; 0 (အပေါ်ဘက်ခွက်)
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+              <strong>Inflection / Saddle (အဝါရောင်):</strong> ခွက်ပုံပြောင်းလဲရာအမှတ် — f’’(c) = 0
+            </div>
+          </div>
+          <button id="toggle-wire-btn" type="button" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">
+            Toggle Wireframe / Solid
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive 2D Tangent, Normal & Concavity Lab -->
+    <section id="sec-tangent-lab" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 2 • Pages 35–38</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Tangent Line, Normal Line နှင့် Concavity စမ်းသပ်ခန်း (f(x) = x³ - 3x)</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-center">
+        <div class="lg:col-span-3 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg id="curve-svg" viewBox="0 0 360 260" class="w-full max-w-md h-64"></svg>
+          <div class="w-full flex items-center gap-3 mt-3">
+            <span class="text-xs font-bold text-slate-700">x₁ = <span id="cx1-val" class="text-indigo-600 font-mono">0.5</span></span>
+            <input id="cx1-slider" type="range" min="-2.0" max="2.0" step="0.1" value="0.5" class="flex-1 accent-indigo-600" />
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3 text-xs">
+          <div id="curve-readout" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2"></div>
+
+          <div class="formula-box p-3.5 rounded-xl space-y-1">
+            <div class="font-bold text-indigo-950">Tangent &amp; Normal (Page 35):</div>
+            <div class="font-mono">Tangent: y - y₁ = y’(x₁)(x - x₁)</div>
+            <div class="font-mono">Normal: y - y₁ = -(1 / y’(x₁))(x - x₁)</div>
+            <div class="text-slate-600">အဆင့် ၃ ဆင့်: (၁) point ရှာ → (၂) gradient ရှာ → (၃) line ရှာ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: First & Second Derivative Tests -->
+    <section id="sec-tests" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 3 • Pages 36–38</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">First &amp; Second Derivative Tests အနှစ်ချုပ်</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-bold text-slate-900">First Derivative Test (f’(x))</div>
+          <div>• <code class="font-mono font-bold text-indigo-700">f’(x) &gt; 0</code> → Increasing function (+)</div>
+          <div>• <code class="font-mono font-bold text-rose-600">f’(x) &lt; 0</code> → Decreasing function (-)</div>
+          <div>• Critical Point: <code class="font-mono">f’(x) = 0</code> or undefined</div>
+          <div>• (− မှ + ပြောင်း) → Local Min | (+ မှ − ပြောင်း) → Local Max</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-bold text-slate-900">Second Derivative Test (f’’(x))</div>
+          <div>• <code class="font-mono font-bold text-emerald-700">f’’(x) &gt; 0</code> → Concave Up (အပေါ်ဘက်ခွက်) → <strong>Local Min</strong></div>
+          <div>• <code class="font-mono font-bold text-rose-600">f’’(x) &lt; 0</code> → Concave Down (အောက်ဘက်ခွက်) → <strong>Local Max</strong></div>
+          <div>• <code class="font-mono">f’’(c) = 0</code> → Test fails (Point of Inflection ဖြစ်နိုင်)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Linearization & Error Calculator -->
+    <section id="sec-linear" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 4 • Page 38</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Linearization L(x) နှင့် Error တွက်စက် (f(x) = √x)</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center text-xs sm:text-sm">
+        <div class="formula-box p-4 rounded-xl space-y-1.5">
+          <div class="font-bold text-indigo-950">Linearization Formulae:</div>
+          <div class="font-mono font-bold text-indigo-700">L(x) = f(a) + f’(a)(x - a)</div>
+          <div class="font-mono">f(x) ≈ L(x)</div>
+          <div class="font-mono font-bold text-rose-700">Error = f(x) - L(x) = True Value - Approximate Value</div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 text-xs">
+          <div class="font-bold text-slate-900">a = 4 အနီးတွင် √x ကို ခန့်မှန်းတွက်ချက်ရန်:</div>
+          <label class="block">
+            <div class="flex justify-between font-semibold mb-1"><span>x တန်ဖိုး:</span><span id="lin-x-val" class="font-mono text-indigo-600">4.10</span></div>
+            <input id="lin-x" type="range" min="3.6" max="4.4" step="0.05" value="4.1" class="w-full accent-indigo-600" />
+          </label>
+          <div id="lin-output" class="bg-white border border-slate-200 rounded-xl p-3 font-mono space-y-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 3D Peaks & Valleys Surface (Three.js)
+    // ==========================================
+    const peaksContainer = document.getElementById('peaks-3d');
+    let scene, camera, renderer, surfMesh;
+    let isWire = false;
+    let camTheta = 0.78, camPhi = 1.05, camRadius = 7.5;
+    let isDragging = false, prevX = 0, prevY = 0;
+
+    function initPeaks3D() {
+      if (typeof THREE === 'undefined') return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x020617);
+
+      const w = peaksContainer.clientWidth || 520;
+      const h = peaksContainer.clientHeight || 360;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      updateCam();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      peaksContainer.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.9);
+      dl.position.set(5, 10, 7);
+      scene.add(dl);
+
+      // Surface z = 0.8 * cos(x) * cos(y)
+      const geo = new THREE.PlaneGeometry(5, 5, 36, 36);
+      geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        pos.setY(i, 0.9 * Math.cos(x * 1.1) * Math.cos(z * 1.1));
+      }
+      geo.computeVertexNormals();
+      surfMesh = new THREE.Mesh(
+        geo,
+        new THREE.MeshStandardMaterial({ color: 0x4f46e5, roughness: 0.45, metalness: 0.1, side: THREE.DoubleSide })
+      );
+      scene.add(surfMesh);
+
+      // Markers: Max (0, 0.9, 0), Min (pi/1.1, -0.9, 0), Saddle (pi/2.2, 0, pi/2.2)
+      const addMarker = (x, y, z, color) => {
+        const sp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), new THREE.MeshStandardMaterial({ color }));
+        sp.position.set(x, y, z);
+        scene.add(sp);
+      };
+      addMarker(0, 0.9, 0, 0xf43f5e); // Local Max
+      addMarker(2.85, -0.9, 0, 0x10b981); // Local Min
+      addMarker(-2.85, -0.9, 0, 0x10b981);
+      addMarker(1.42, 0, 1.42, 0xf59e0b); // Inflection/Saddle
+
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        camTheta -= (e.clientX - prevX) * 0.008;
+        camPhi = Math.max(0.25, Math.min(2.6, camPhi - (e.clientY - prevY) * 0.008));
+        prevX = e.clientX; prevY = e.clientY;
+        updateCam();
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        camRadius = Math.max(4.5, Math.min(14, camRadius + e.deltaY * 0.006));
+        updateCam();
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const nw = peaksContainer.clientWidth;
+        const nh = peaksContainer.clientHeight;
+        if (nw > 0 && nh > 0 && renderer) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      animate();
+    }
+
+    function updateCam() {
+      if (!camera) return;
+      camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.position.y = camRadius * Math.cos(camPhi);
+      camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    document.getElementById('toggle-wire-btn').addEventListener('click', () => {
+      if (!surfMesh) return;
+      isWire = !isWire;
+      surfMesh.material.wireframe = isWire;
+    });
+    window.addEventListener('load', initPeaks3D);
+
+    // ==========================================
+    // 2. Interactive Tangent, Normal & Concavity SVG
+    // ==========================================
+    const curveSvg = document.getElementById('curve-svg');
+    const cx1Slider = document.getElementById('cx1-slider');
+    const cx1Val = document.getElementById('cx1-val');
+    const curveReadout = document.getElementById('curve-readout');
+
+    function renderCurve() {
+      const x1 = parseFloat(cx1Slider.value);
+      cx1Val.textContent = x1.toFixed(1);
+
+      const f = x => x * x * x - 3 * x;
+      const fp = x => 3 * x * x - 3;
+      const fpp = x => 6 * x;
+
+      const y1 = f(x1);
+      const m = fp(x1);
+      const c2 = fpp(x1);
+
+      const W = 360, H = 260, cx = W / 2, cy = H / 2, scX = 65, scY = 36;
+      const toPx = (x, y) => ({ x: cx + x * scX, y: cy - y * scY });
+
+      let pts = [];
+      for (let x = -2.3; x <= 2.3; x += 0.08) {
+        const pt = toPx(x, f(x));
+        if (pt.y >= -20 && pt.y <= H + 20) pts.push(`${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);
+      }
+
+      // Tangent line segment
+      const txA = x1 - 0.9, txB = x1 + 0.9;
+      const tpA = toPx(txA, y1 + m * (txA - x1));
+      const tpB = toPx(txB, y1 + m * (txB - x1));
+
+      // Normal line segment (guard m=0)
+      let normSvg = '';
+      if (Math.abs(m) > 0.05) {
+        const mn = -1 / m;
+        const nxA = x1 - 0.6, nxB = x1 + 0.6;
+        const npA = toPx(nxA, y1 + mn * (nxA - x1));
+        const npB = toPx(nxB, y1 + mn * (nxB - x1));
+        normSvg = `<line x1="${npA.x}" y1="${npA.y}" x2="${npB.x}" y2="${npB.y}" stroke="#10b981" stroke-dasharray="4 3" stroke-width="2"/>`;
+      } else {
+        const pPt = toPx(x1, y1);
+        normSvg = `<line x1="${pPt.x}" y1="20" x2="${pPt.x}" y2="${H - 20}" stroke="#10b981" stroke-dasharray="4 3" stroke-width="2"/>`;
+      }
+
+      const pPt = toPx(x1, y1);
+      const maxPt = toPx(-1, 2);
+      const minPt = toPx(1, -2);
+      const infPt = toPx(0, 0);
+
+      curveSvg.innerHTML = `
+        <line x1="15" y1="${cy}" x2="${W - 15}" y2="${cy}" stroke="#cbd5e1" stroke-width="1.2"/>
+        <line x1="${cx}" y1="15" x2="${cx}" y2="${H - 15}" stroke="#cbd5e1" stroke-width="1.2"/>
+        <polyline points="${pts.join(' ')}" fill="none" stroke="#0f172a" stroke-width="2.3"/>
+        <line x1="${tpA.x}" y1="${tpA.y}" x2="${tpB.x}" y2="${tpB.y}" stroke="#4f46e5" stroke-width="2.2"/>
+        ${normSvg}
+        <circle cx="${maxPt.x}" cy="${maxPt.y}" r="4" fill="#f43f5e"/>
+        <circle cx="${minPt.x}" cy="${minPt.y}" r="4" fill="#10b981"/>
+        <circle cx="${infPt.x}" cy="${infPt.y}" r="4" fill="#f59e0b"/>
+        <circle cx="${pPt.x}" cy="${pPt.y}" r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+      `;
+
+      const trend = m > 0.01 ? 'Increasing (f’ > 0)' : (m < -0.01 ? 'Decreasing (f’ < 0)' : 'Critical Point (f’ = 0)');
+      const conc = c2 > 0.01 ? 'Concave Up (f’’ > 0)' : (c2 < -0.01 ? 'Concave Down (f’’ < 0)' : 'Inflection Point (f’’ = 0)');
+
+      curveReadout.innerHTML = `
+        <div class="font-mono font-bold text-slate-900">Point: (${x1.toFixed(1)}, ${y1.toFixed(2)})</div>
+        <div>Tangent Slope f’(x₁) = <strong class="text-indigo-700 font-mono">${m.toFixed(2)}</strong></div>
+        <div>Trend: <strong class="text-slate-800">${trend}</strong></div>
+        <div>Concavity f’’(x₁) = ${c2.toFixed(1)} → <strong class="text-amber-700">${conc}</strong></div>
+        <div class="text-[11px] text-emerald-700">Green dashed = Normal Line (⊥ Tangent)</div>
+      `;
+    }
+
+    cx1Slider.addEventListener('input', renderCurve);
+    renderCurve();
+
+    // ==========================================
+    // 3. Linearization Calculator
+    // ==========================================
+    const linX = document.getElementById('lin-x');
+    const linXVal = document.getElementById('lin-x-val');
+    const linOut = document.getElementById('lin-output');
+
+    function updateLin() {
+      const x = parseFloat(linX.value);
+      linXVal.textContent = x.toFixed(2);
+      const a = 4, fa = 2, fpa = 0.25; // f(x)=sqrt(x), f'(x)=1/(2sqrt(x))
+      const lx = fa + fpa * (x - a);
+      const fx = Math.sqrt(x);
+      const err = fx - lx;
+
+      linOut.innerHTML = `
+        <div>L(x) = 2 + 0.25(${x.toFixed(2)} - 4) = <strong class="text-indigo-700">${lx.toFixed(5)}</strong></div>
+        <div>True √${x.toFixed(2)} = <strong class="text-emerald-700">${fx.toFixed(5)}</strong></div>
+        <div>Error = f(x) - L(x) = <strong class="text-rose-600">${err.toFixed(6)}</strong></div>
+      `;
+    }
+    linX.addEventListener('input', updateLin);
+    updateLin();
+  </script>
+</body>
+</html>
