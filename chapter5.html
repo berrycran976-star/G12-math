@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 5: Permutations &amp; Combinations — 3D &amp; Conceptual Article</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-left: 4px solid #4f46e5;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Chapter 5</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Permutations &amp; Combinations (စီစဉ်မှုနှင့် ရွေးချယ်မှု)</h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
+        <a href="#sec-3d-cube" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">1. 3D Subsets &amp; Slots</a>
+        <a href="#sec-principles" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">2. AND / OR Principles</a>
+        <a href="#sec-npr-ncr" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">3. ⁿPᵣ vs ⁿCᵣ</a>
+        <a href="#sec-repeat" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">4. Repetitions &amp; Exclusion</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+    <!-- Hero Intro -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/30">G-12 Maths • Pages 15–17</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/30">3D Hypercube + Slot Lab</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+        အစီအစဉ် (Permutation) နှင့် ရွေးချယ်မှု (Combination) ကို မြင်သာအောင် ခွဲခြားခြင်း
+      </h2>
+      <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-3xl">
+        ရေတွက်ခြင်း (Counting) ပြဿနာများတွင် <strong>“OR ဆိုရင် ပေါင်း (+)၊ AND ဆိုရင် မြှောက် (×)”</strong> ဟူသော အခြေခံစည်းမျဉ်းမှစ၍ အစီအစဉ်အရေးကြီးသော <code class="bg-white/15 px-1.5 py-0.5 rounded">ⁿPᵣ</code> နှင့် အစီအစဉ်မလိုသော <code class="bg-white/15 px-1.5 py-0.5 rounded">ⁿCᵣ</code> တို့၏ ဆက်နွယ်မှုကို 3D Cube နှင့် Diagram များဖြင့် လေ့လာနိုင်ပါသည်။
+      </p>
+    </section>
+
+    <!-- Section 1: 3D Subsets Hypercube & Nails Arrangement -->
+    <section id="sec-3d-cube" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 1 • 3D Interactive Visualizer</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-0.5">3D Subset Hypercube (2ⁿ) နှင့် Nails-Pictures Arrangement (⁵P₃)</h3>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-3d-cube" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">1. 3D Subset Cube (2³ = 8)</button>
+          <button id="btn-3d-nails" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">2. 5 Pictures on 3 Nails (⁵P₃)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <div class="lg:col-span-2 relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 h-80 sm:h-96">
+          <div id="comb-3d" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Drag to Rotate 3D • Scroll to Zoom
+          </div>
+          <div id="comb-legend" class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-slate-200 text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Layers from bottom to top: ³C₀=1, ³C₁=3, ³C₂=3, ³C₃=1 (Total = 8)
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-4 text-xs">
+          <div id="comb-panel-cube" class="space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">Subsets of a Finite Set (Page 17)</h4>
+            <p class="text-slate-600 leading-relaxed">
+              အစု {A, B, C} (n = 3) ၏ Subset များကို 3D Cube ထောင့်စွန်း 8 ခုအဖြစ် ကြည့်နိုင်ပါသည်။
+            </p>
+            <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1 font-mono">
+              <div>• Size 0 (³C₀ = 1): ∅ (အောက်ခြေ)</div>
+              <div>• Size 1 (³C₁ = 3): {A}, {B}, {C}</div>
+              <div>• Size 2 (³C₂ = 3): {A,B}, {A,C}, {B,C}</div>
+              <div>• Size 3 (³C₃ = 1): {A,B,C} (ထိပ်ဆုံး)</div>
+              <div class="pt-1 border-t border-slate-100 font-bold text-indigo-700">Total = 1+3+3+1 = 2³ = 8</div>
+            </div>
+          </div>
+
+          <div id="comb-panel-nails" class="hidden space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">5 Pictures on 3 Nails (Pages 15–16)</h4>
+            <p class="text-slate-600 leading-relaxed">
+              နံရံပေါ်ရှိ သံ ၃ ချောင်း (N₁, N₂, N₃) တွင် ပန်းချီကား ၅ ချပ် (A, B, C, D, E) ကို ချိတ်ဆွဲသည့် နမူနာ:
+            </p>
+            <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1 font-mono">
+              <div>• Nail 1 (N₁): <strong class="text-indigo-700">5 ways</strong></div>
+              <div>• Nail 2 (N₂): <strong class="text-emerald-700">4 ways</strong></div>
+              <div>• Nail 3 (N₃): <strong class="text-amber-700">3 ways</strong></div>
+              <div class="pt-1 border-t border-slate-100 font-bold text-indigo-700">⁵P₃ = 5 × 4 × 3 = 60 ways</div>
+            </div>
+          </div>
+
+          <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-indigo-900">
+            <strong>Key Insight:</strong> ⁿC₀ + ⁿC₁ + ... + ⁿCₙ = 2ⁿ ဖြစ်သောကြောင့် Element တစ်ခုချင်းစီကို “ယူမည် / မယူဘူး” ရွေးချယ်မှု ၂ မျိုးစီဖြင့် 2 × 2 × ... × 2 = 2ⁿ ရရှိသည်။
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Multiplication & Addition Principles -->
+    <section id="sec-principles" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 2 • Page 15</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">OR ပေါင်း (+) နှင့် AND မြှောက် (×) စည်းမျဉ်း</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+          <div class="font-bold text-indigo-950">Multiplication Principle (AND မြှောက်)</div>
+          <p class="text-slate-700">အလုပ်တစ်ခုကို <code class="font-mono">m</code> နည်းဖြင့် လုပ်နိုင်ပြီး ၎င်းပြီးနောက် နောက်အလုပ်တစ်ခုကို <code class="font-mono">n</code> နည်းဖြင့် ဆက်လုပ်နိုင်လျှင် နှစ်ခုလုံးပြီးမြောက်ရန် <strong class="text-indigo-700">m × n</strong> နည်း ရှိသည်။</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+          <div class="font-bold text-emerald-950">Addition Principle (OR ပေါင်း)</div>
+          <p class="text-slate-700">တစ်ပြိုင်နက် မဖြစ်နိုင်သော (Disjoint) အခြေအနေ <code class="font-mono">k</code> ခု ရှိပါက စုစုပေါင်းနည်းလမ်းမှာ <strong class="text-emerald-700">n₁ + n₂ + ... + nₖ</strong> ဖြစ်သည်။</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive nPr vs nCr Calculator -->
+    <section id="sec-npr-ncr" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 3 • Page 16</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Permutation (ⁿPᵣ) နှင့် Combination (ⁿCᵣ) နှိုင်းယှဉ်တွက်စက်</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4 text-xs">
+          <label class="block">
+            <div class="flex justify-between font-bold text-slate-700 mb-1">
+              <span>Total Distinct Objects (n):</span>
+              <span id="val-n" class="text-indigo-600 font-mono">5</span>
+            </div>
+            <input id="slider-n" type="range" min="1" max="10" value="5" class="w-full accent-indigo-600" />
+          </label>
+
+          <label class="block">
+            <div class="flex justify-between font-bold text-slate-700 mb-1">
+              <span>Selected Objects (r):</span>
+              <span id="val-r" class="text-emerald-600 font-mono">3</span>
+            </div>
+            <input id="slider-r" type="range" min="0" max="5" value="3" class="w-full accent-emerald-600" />
+          </label>
+
+          <div id="npr-ncr-readout" class="grid grid-cols-2 gap-3 pt-1"></div>
+        </div>
+
+        <div class="space-y-3 text-xs sm:text-sm text-slate-700">
+          <div class="formula-box p-4 rounded-xl space-y-1.5">
+            <div class="font-bold text-indigo-950">ⁿPᵣ နှင့် ⁿCᵣ ဆက်သွယ်ချက် (Page 16):</div>
+            <div class="font-mono font-bold text-indigo-700">ⁿCᵣ × r! = ⁿPᵣ &nbsp;⇒&nbsp; ⁿCᵣ = ⁿPᵣ / r! = n! / [r!(n - r)!]</div>
+            <div class="text-xs text-slate-600">• <strong>ⁿPᵣ:</strong> အစီအစဉ် အရေးကြီးသည် (Order matters — AB ≠ BA)</div>
+            <div class="text-xs text-slate-600">• <strong>ⁿCᵣ:</strong> အစီအစဉ် အရေးမကြီးပါ (Order does NOT matter — {A,B} = {B,A})</div>
+            <div class="text-xs text-slate-600">• Useful identities: <code class="font-mono">ⁿCᵣ = ⁿCₙ₋ᵣ</code>, <code class="font-mono">ⁿCₙ = ⁿC₀ = 1</code>, <code class="font-mono">ⁿC₁ = n</code></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Permutations with Repetitions & Exclusion Principle -->
+    <section id="sec-repeat" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 4 • Page 16</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">ထပ်ကိန်းပါ Permutations နှင့် Exclusion Principle</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start text-xs sm:text-sm">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="font-bold text-slate-900">Repeated Permutation တွက်စက် (e.g. MISSISSIPPI)</div>
+          <p class="text-xs text-slate-600">စကားလုံးတစ်ခု ရိုက်ထည့်၍ စာလုံးထပ်များပါဝင်သော စီစဉ်မှုအရေအတွက်ကို တွက်ကြည့်ပါ:</p>
+          <input id="word-input" type="text" maxlength="14" value="BOOK" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono uppercase text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div id="word-output" class="bg-white border border-slate-200 rounded-xl p-3 font-mono text-xs space-y-1"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="formula-box p-4 rounded-xl space-y-1.5">
+            <div class="font-bold text-indigo-950">Permutation with Repetitions</div>
+            <div class="font-mono font-bold text-indigo-700">Total = n! / (n₁! · n₂! · ... · nᵣ!)</div>
+            <div class="text-xs text-slate-600">တူညီနေသော ပစ္စည်းများ၏ ထပ်တူစီစဉ်မှုများကို ပြန်စားပေးရသည်။</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1 text-amber-950">
+            <div class="font-bold">Exclusion Principle (Page 16)</div>
+            <p class="text-xs leading-relaxed">“မလိုချင်သော အခြေအနေများကို ရေတွက်ပြီး စုစုပေါင်းထဲမှ နုတ်ပေးခြင်း” (Total − Unwanted = Wanted) သည် “at least one” ပါသော ပုစ္ဆာများတွင် အလွန်အသုံးဝင်ပါသည်။</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 3D Subset Hypercube & Nails (Three.js)
+    // ==========================================
+    const combContainer = document.getElementById('comb-3d');
+    const legendEl = document.getElementById('comb-legend');
+    let scene, camera, renderer, dynamicGroup;
+    let mode3D = 'cube';
+    let camTheta = 0.72, camPhi = 1.08, camRadius = 7.8;
+    let isDragging = false, prevX = 0, prevY = 0;
+
+    function initComb3D() {
+      if (typeof THREE === 'undefined') return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x020617);
+
+      const w = combContainer.clientWidth || 520;
+      const h = combContainer.clientHeight || 360;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      updateCam();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      combContainer.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.85);
+      dl.position.set(5, 10, 7);
+      scene.add(dl);
+
+      const grid = new THREE.GridHelper(10, 10, 0x334155, 0x1e293b);
+      grid.position.y = -2.2;
+      scene.add(grid);
+
+      dynamicGroup = new THREE.Group();
+      scene.add(dynamicGroup);
+
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        camTheta -= (e.clientX - prevX) * 0.008;
+        camPhi = Math.max(0.25, Math.min(2.6, camPhi - (e.clientY - prevY) * 0.008));
+        prevX = e.clientX; prevY = e.clientY;
+        updateCam();
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        camRadius = Math.max(4.5, Math.min(14, camRadius + e.deltaY * 0.006));
+        updateCam();
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const nw = combContainer.clientWidth;
+        const nh = combContainer.clientHeight;
+        if (nw > 0 && nh > 0 && renderer) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      rebuildComb3D();
+      animate();
+    }
+
+    function updateCam() {
+      if (!camera) return;
+      camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.position.y = camRadius * Math.cos(camPhi);
+      camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function rebuildComb3D() {
+      if (!dynamicGroup) return;
+      while (dynamicGroup.children.length > 0) dynamicGroup.remove(dynamicGroup.children[0]);
+
+      if (mode3D === 'cube') {
+        legendEl.textContent = 'Layers from bottom to top: ³C₀=1, ³C₁=3, ³C₂=3, ³C₃=1 (Total = 8)';
+        // 3D Hypercube rotated so (0,0,0) is at bottom and (1,1,1) is at top
+        const nodes = [
+          { bits: [0,0,0], pos: new THREE.Vector3(0, -1.8, 0), color: 0x94a3b8 },
+          { bits: [1,0,0], pos: new THREE.Vector3(-1.6, -0.6, 0.9), color: 0x38bdf8 },
+          { bits: [0,1,0], pos: new THREE.Vector3(1.6, -0.6, 0.9), color: 0x38bdf8 },
+          { bits: [0,0,1], pos: new THREE.Vector3(0, -0.6, -1.8), color: 0x38bdf8 },
+          { bits: [1,1,0], pos: new THREE.Vector3(0, 0.6, 1.8), color: 0x10b981 },
+          { bits: [1,0,1], pos: new THREE.Vector3(-1.6, 0.6, -0.9), color: 0x10b981 },
+          { bits: [0,1,1], pos: new THREE.Vector3(1.6, 0.6, -0.9), color: 0x10b981 },
+          { bits: [1,1,1], pos: new THREE.Vector3(0, 1.8, 0), color: 0xf59e0b }
+        ];
+
+        nodes.forEach(n => {
+          const sp = new THREE.Mesh(
+            new THREE.SphereGeometry(0.22, 16, 16),
+            new THREE.MeshStandardMaterial({ color: n.color })
+          );
+          sp.position.copy(n.pos);
+          dynamicGroup.add(sp);
+        });
+
+        // Connect edges differing by 1 bit
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const diff = Math.abs(nodes[i].bits[0] - nodes[j].bits[0]) +
+                         Math.abs(nodes[i].bits[1] - nodes[j].bits[1]) +
+                         Math.abs(nodes[i].bits[2] - nodes[j].bits[2]);
+            if (diff === 1) {
+              const g = new THREE.BufferGeometry().setFromPoints([nodes[i].pos, nodes[j].pos]);
+              dynamicGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x6366f1 })));
+            }
+          }
+        }
+      } else {
+        legendEl.textContent = '3 Nails (Slots) × 5 Pictures: 5 × 4 × 3 = 60 Arrangements';
+        // Wall board
+        const wall = new THREE.Mesh(
+          new THREE.BoxGeometry(6.5, 3.2, 0.2),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b })
+        );
+        wall.position.set(0, 0.2, -0.5);
+        dynamicGroup.add(wall);
+
+        const colors = [0x4f46e5, 0x10b981, 0xf59e0b];
+        for (let i = 0; i < 3; i++) {
+          const x = -2.0 + i * 2.0;
+          const nail = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.06, 0.06, 0.5, 12),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+          );
+          nail.rotation.x = Math.PI / 2;
+          nail.position.set(x, 1.1, -0.2);
+          dynamicGroup.add(nail);
+
+          const frame = new THREE.Mesh(
+            new THREE.BoxGeometry(1.1, 1.4, 0.12),
+            new THREE.MeshStandardMaterial({ color: colors[i] })
+          );
+          frame.position.set(x, 0.2, -0.1);
+          dynamicGroup.add(frame);
+        }
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (dynamicGroup && !isDragging) {
+        dynamicGroup.rotation.y += 0.003;
+      }
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    document.getElementById('btn-3d-cube').addEventListener('click', () => {
+      mode3D = 'cube';
+      document.getElementById('btn-3d-cube').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+      document.getElementById('btn-3d-nails').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      document.getElementById('comb-panel-cube').classList.remove('hidden');
+      document.getElementById('comb-panel-nails').classList.add('hidden');
+      rebuildComb3D();
+    });
+
+    document.getElementById('btn-3d-nails').addEventListener('click', () => {
+      mode3D = 'nails';
+      document.getElementById('btn-3d-nails').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+      document.getElementById('btn-3d-cube').className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      document.getElementById('comb-panel-nails').classList.remove('hidden');
+      document.getElementById('comb-panel-cube').classList.add('hidden');
+      rebuildComb3D();
+    });
+
+    window.addEventListener('load', initComb3D);
+
+    // ==========================================
+    // 2. nPr vs nCr Calculator
+    // ==========================================
+    const sliderN = document.getElementById('slider-n');
+    const sliderR = document.getElementById('slider-r');
+    const valN = document.getElementById('val-n');
+    const valR = document.getElementById('val-r');
+    const readoutNpr = document.getElementById('npr-ncr-readout');
+
+    function fact(k) {
+      let res = 1;
+      for (let i = 2; i <= k; i++) res *= i;
+      return res;
+    }
+
+    function updateNprNcr() {
+      const n = parseInt(sliderN.value, 10);
+      sliderR.max = n;
+      let r = parseInt(sliderR.value, 10);
+      if (r > n) { r = n; sliderR.value = n; }
+
+      valN.textContent = n;
+      valR.textContent = r;
+
+      const npr = fact(n) / fact(n - r);
+      const ncr = npr / fact(r);
+
+      readoutNpr.innerHTML = `
+        <div class="bg-white border border-indigo-200 rounded-xl p-3 text-center">
+          <div class="text-[11px] text-slate-500">Permutation (Order Matters)</div>
+          <div class="text-lg font-mono font-bold text-indigo-700">${n}P${r} = ${npr.toLocaleString()}</div>
+        </div>
+        <div class="bg-white border border-emerald-200 rounded-xl p-3 text-center">
+          <div class="text-[11px] text-slate-500">Combination (No Order)</div>
+          <div class="text-lg font-mono font-bold text-emerald-700">${n}C${r} = ${ncr.toLocaleString()}</div>
+        </div>
+      `;
+    }
+
+    sliderN.addEventListener('input', updateNprNcr);
+    sliderR.addEventListener('input', updateNprNcr);
+    updateNprNcr();
+
+    // ==========================================
+    // 3. Repeated Permutation Word Calculator
+    // ==========================================
+    const wordInput = document.getElementById('word-input');
+    const wordOut = document.getElementById('word-output');
+
+    function updateWord() {
+      const clean = wordInput.value.toUpperCase().replace(/[^A-Z]/g, '');
+      const n = clean.length;
+      if (n === 0) {
+        wordOut.innerHTML = '<span class="text-slate-400">စာလုံးအနည်းဆုံး ၁ လုံး ရိုက်ထည့်ပါ</span>';
+        return;
+      }
+      const counts = {};
+      for (const ch of clean) counts[ch] = (counts[ch] || 0) + 1;
+      let denom = 1;
+      const repeats = [];
+      for (const [ch, cnt] of Object.entries(counts)) {
+        if (cnt > 1) {
+          denom *= fact(cnt);
+          repeats.push(`${ch}:${cnt}!`);
+        }
+      }
+      const total = fact(n) / denom;
+      wordOut.innerHTML = `
+        <div>Word: <strong>${clean}</strong> (n = ${n})</div>
+        <div>Repeats: ${repeats.length ? repeats.join(', ') : 'None'}</div>
+        <div class="text-indigo-700 font-bold">Arrangements = ${n}! / ${denom} = ${total.toLocaleString()}</div>
+      `;
+    }
+
+    wordInput.addEventListener('input', updateWord);
+    updateWord();
+  </script>
+</body>
+</html>
