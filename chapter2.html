@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 2: Mathematical Induction — 3D &amp; Conceptual Article</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-left: 4px solid #4f46e5;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Chapter 2</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Mathematical Induction (သင်္ချာနည်းကျ ဆင်ခြင်သက်သေပြခြင်း)</h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
+        <a href="#sec-3d-domino" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">1. 3D Domino Effect</a>
+        <a href="#sec-steps" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">2. Two Steps</a>
+        <a href="#sec-visual-proof" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">3. Visual Proof (n²)</a>
+        <a href="#sec-example" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">4. Page 3 Example</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+    <!-- Hero Intro -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/30">G-12 Maths • Page 3</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/30">3D Domino + Visual Geometry</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+        အဆုံးမရှိသော သဘာဝကိန်း (n) အားလုံးအတွက် ဘယ်လိုသက်သေပြမလဲ။
+      </h2>
+      <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-3xl">
+        သဘာဝကိန်း <code class="bg-white/15 px-1.5 py-0.5 rounded">n = 1, 2, 3, ...</code> အားလုံးကို တစ်ခုချင်း အစားသွင်းစစ်ဆေးရန် မဖြစ်နိုင်ပါ။ ထို့ကြောင့် <strong>Mathematical Induction</strong> သည် Domino တုံးများ စီတန်းထားသကဲ့သို့ <strong>(၁) ပထမတုံးကို တွန်းလှဲခြင်း (Initial Step)</strong> နှင့် <strong>(၂) တစ်တုံးလဲလျှင် နောက်တစ်တုံး ဆက်လဲစေခြင်း (Inductive Step)</strong> ဟူသော အဆင့် ၂ ဆင့်ဖြင့် အားလုံးမှန်ကန်ကြောင်း သက်သေပြပါသည်။
+      </p>
+    </section>
+
+    <!-- Section 1: 3D Domino Effect Simulator -->
+    <section id="sec-3d-domino" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 1 • 3D Interactive Simulation</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">3D Domino Effect ဖြင့် Induction သဘောတရား မြင်ယောင်ခြင်း</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <!-- 3D Canvas -->
+        <div class="lg:col-span-2 relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 h-80 sm:h-96">
+          <div id="domino-3d" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Drag to Rotate 3D • Scroll to Zoom
+          </div>
+          <div id="domino-status" class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-emerald-300 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Ready: Domino 1 မှ 10 အထိ အဆင်သင့်ဖြစ်နေပါသည်
+          </div>
+        </div>
+
+        <!-- 3D Controls -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">စမ်းသပ်ခလုတ်များ</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Initial Step (n=1) နှင့် Inductive Step (k → k+1) နှစ်ခုစလုံး ဘာကြောင့် မရှိမဖြစ် လိုအပ်သလဲဆိုတာ အောက်ပါခလုတ်များဖြင့် စမ်းသပ်ကြည့်ပါ။
+            </p>
+
+            <button id="btn-push-all" type="button" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+              1. Push Base Case (n = 1) — အားလုံးလဲမည်
+            </button>
+
+            <button id="btn-break-link" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition">
+              2. Break Inductive Step (k = 4 တွင် ဖြတ်)
+            </button>
+
+            <button id="btn-no-base" type="button" class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">
+              3. Skip Base Case (n = 1 မတွန်းလျှင်)
+            </button>
+
+            <button id="btn-reset-domino" type="button" class="w-full py-2 px-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+              Reset Dominoes
+            </button>
+          </div>
+
+          <div id="domino-explain" class="bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+            <strong>Complete Induction:</strong> n = 1 လဲပြီး၊ k တိုင်းအတွက် k+1 ဆက်လဲပါက n အားလုံး မှန်ကန်ပါသည်။
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Two Steps of Mathematical Induction -->
+    <section id="sec-steps" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 2 • Page 3</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Mathematical Induction ၏ အဓိက အဆင့် ၂ ဆင့်</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+          <div class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">Step 1: The Initial Step</div>
+          <h4 class="text-base font-bold text-indigo-950">တစ်ခုမှန်ကြောင်း သက်သေပြခြင်း (n = 1)</h4>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            ပေးထားသော ညီမျှခြင်း P(n) တွင် <code class="font-mono font-semibold text-indigo-700">n = 1</code> အစားသွင်း၍ <strong>L.H.S = R.H.S</strong> ဖြစ်ကြောင်း ပြသရပါမည်။ ဤအဆင့်သည် Domino ပထမတုံးကို တွန်းလှဲခြင်းဖြစ်သည်။
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+          <div class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">Step 2: The Inductive Step</div>
+          <h4 class="text-base font-bold text-emerald-950">"k" မှန်တယ်ယူဆပြီး "k + 1" မှန်ကြောင်းပြခြင်း</h4>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <strong>(a) Induction Hypothesis:</strong> <code class="font-mono font-semibold text-emerald-700">n = k</code> အတွက် P(k) မှန်သည်ဟု ယူဆပါ။<br/>
+            <strong>(b) Prove for k + 1:</strong> ထိုယူဆချက်ကို အသုံးပြု၍ <code class="font-mono font-semibold text-emerald-700">n = k + 1</code> အတွက် P(k + 1) မှန်ကြောင်း သက်သေပြပါ။
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm text-slate-700">
+        <strong>အရေးကြီးသော ချိတ်ဆက်မှု:</strong> Inductive Step တွင် <code>P(k + 1)</code> ၏ L.H.S ကို တွက်ချက်ရာ၌ ရှေ့ဆုံး <code>k</code> လုံးပေါင်းလဒ်နေရာတွင် Induction Hypothesis မှ ရထားသော <code>P(k)</code> ၏ R.H.S တန်ဖိုးကို <strong>မဖြစ်မနေ အစားသွင်း</strong> ရပါမည်။
+      </div>
+    </section>
+
+    <!-- Section 3: Geometric Visual Proof of Example 1 -->
+    <section id="sec-visual-proof" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 3 • Visual Geometry</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">1 + 3 + 5 + ... + (2n - 1) = n² ဖြစ်ရခြင်း၏ ဂျီသြမေတြီပုံရိပ်</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg id="gnomon-svg" viewBox="0 0 260 260" class="w-full max-w-[270px] h-64"></svg>
+          <div class="w-full flex items-center gap-3 mt-3">
+            <span class="text-xs font-bold text-slate-700">n = <span id="gnomon-n-val" class="text-indigo-600">4</span></span>
+            <input id="gnomon-slider" type="range" min="1" max="8" value="4" class="flex-1 accent-indigo-600" />
+          </div>
+          <div id="gnomon-caption" class="text-xs font-mono text-center text-slate-700 mt-2 bg-white px-3 py-2 rounded-lg border border-slate-200 w-full"></div>
+        </div>
+
+        <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+          <p>
+            မကိန်းများဖြစ်သော <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">1, 3, 5, 7, ...</code> ကို ပေါင်းလိုက်တိုင်း ဘာကြောင့် <strong>နှစ်ထပ်ကိန်းစတုရန်း (Square n²)</strong> ဖြစ်လာရသနည်း။
+          </p>
+          <p>
+            ဘေးပါပုံတွင် Slider ကို ရွှေ့ကြည့်ပါ။ <code class="font-mono font-semibold text-indigo-700">k × k</code> စတုရန်း (အပြာရောင်) ပေါ်သို့ L-ပုံသဏ္ဌာန် အတုံး <code class="font-mono font-semibold text-amber-700">2k + 1</code> တုံး (အဝါရောင်) ထပ်ပေါင်းလိုက်တိုင်း <code class="font-mono font-semibold text-emerald-700">(k + 1) × (k + 1)</code> စတုရန်းအသစ် ဖြစ်ပေါ်လာသည်ကို တွေ့မြင်နိုင်ပါသည်။
+          </p>
+          <div class="formula-box p-4 rounded-xl text-xs sm:text-sm font-mono">
+            k² + [2(k + 1) - 1] = k² + 2k + 1 = (k + 1)²
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Page 3 Worked Example Step-by-Step -->
+    <section id="sec-example" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 4 • Page 3 Worked Example</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-0.5">Example 1 တွက်နည်းအဆင့်ဆင့် (Interactive Walkthrough)</h3>
+        </div>
+        <button id="next-step-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm self-start sm:self-auto">
+          နောက်တစ်ဆင့် ကြည့်မည် (Step <span id="step-counter">1/3</span>)
+        </button>
+      </div>
+
+      <p class="text-sm text-slate-700">
+        <strong>Problem:</strong> Use the mathematical induction principle to prove that <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">1 + 3 + 5 + ... + (2n - 1) = n²</code> for all natural numbers <code class="font-mono">n</code>.
+      </p>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div id="proof-step-1" class="p-4 rounded-xl border-2 border-indigo-500 bg-indigo-50/40">
+          <div class="font-bold text-indigo-900 mb-1">(1) Initial Step (n = 1):</div>
+          <div class="font-mono text-slate-800 space-y-0.5">
+            <div>L.H.S = 1</div>
+            <div>R.H.S = 1² = 1</div>
+            <div>L.H.S = R.H.S &nbsp;→&nbsp; The statement is true for n = 1.</div>
+          </div>
+        </div>
+
+        <div id="proof-step-2" class="p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-50 transition">
+          <div class="font-bold text-emerald-900 mb-1">(2) Inductive Step (Assume n = k, Prove n = k + 1):</div>
+          <div class="font-mono text-slate-800 space-y-1">
+            <div>Assume true for n = k: &nbsp;<span class="text-indigo-700 font-bold">1 + 3 + 5 + ... + (2k - 1) = k²</span></div>
+            <div>For n = k + 1, we show L.H.S = (k + 1)²:</div>
+            <div class="pl-3 border-l-2 border-emerald-400 space-y-0.5">
+              <div>L.H.S = [1 + 3 + 5 + ... + (2k - 1)] + [2(k + 1) - 1]</div>
+              <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="text-indigo-700 font-bold">k²</span> + [2k + 2 - 1]</div>
+              <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= k² + 2k + 1</div>
+              <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= (k + 1)² = R.H.S</div>
+            </div>
+            <div>∴ The statement is true for n = k + 1.</div>
+          </div>
+        </div>
+
+        <div id="proof-step-3" class="p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-50 transition">
+          <div class="font-bold text-slate-900 mb-1">(3) Conclusion:</div>
+          <div class="text-slate-700">
+            Hence, by the principle of mathematical induction, the statement <code class="font-mono">P(n)</code> is true for all natural numbers <code class="font-mono">n</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 3D Domino Effect Simulation (Three.js)
+    // ==========================================
+    const domContainer = document.getElementById('domino-3d');
+    const statusEl = document.getElementById('domino-status');
+    const explainEl = document.getElementById('domino-explain');
+
+    let scene, camera, renderer;
+    let dominoes = [];
+    const DOMINO_COUNT = 10;
+    let simState = 'idle'; // 'idle', 'falling', 'broken', 'no-base'
+    let simTime = 0;
+    let breakAt = -1; // index where gap is broken
+    let camTheta = 0.65, camPhi = 1.05, camRadius = 11.5;
+    let isDragging = false, prevX = 0, prevY = 0;
+
+    function initDomino3D() {
+      if (typeof THREE === 'undefined') return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x020617);
+
+      const w = domContainer.clientWidth || 520;
+      const h = domContainer.clientHeight || 360;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      updateCam();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      domContainer.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.85);
+      dl.position.set(6, 12, 8);
+      scene.add(dl);
+
+      const grid = new THREE.GridHelper(16, 16, 0x334155, 0x1e293b);
+      scene.add(grid);
+
+      buildDominoes(false);
+
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', e => {
+        isDragging = true; prevX = e.clientX; prevY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        camTheta -= (e.clientX - prevX) * 0.008;
+        camPhi = Math.max(0.25, Math.min(1.42, camPhi - (e.clientY - prevY) * 0.008));
+        prevX = e.clientX; prevY = e.clientY;
+        updateCam();
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        camRadius = Math.max(5.5, Math.min(18, camRadius + e.deltaY * 0.006));
+        updateCam();
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const nw = domContainer.clientWidth;
+        const nh = domContainer.clientHeight;
+        if (nw > 0 && nh > 0 && renderer) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      animateDominoes();
+    }
+
+    function updateCam() {
+      if (!camera) return;
+      camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.position.y = camRadius * Math.cos(camPhi) + 0.8;
+      camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.lookAt(0, 0.6, 0);
+    }
+
+    function buildDominoes(withBreak) {
+      dominoes.forEach(d => scene.remove(d.pivot));
+      dominoes = [];
+
+      const geo = new THREE.BoxGeometry(0.18, 1.3, 0.65);
+      // Shift geometry up so pivot is at bottom edge
+      geo.translate(0, 0.65, 0);
+
+      for (let i = 0; i < DOMINO_COUNT; i++) {
+        const pivot = new THREE.Group();
+        const extraGap = (withBreak && i >= 4) ? 1.5 : 0;
+        const xPos = -4.2 + i * 0.85 + extraGap;
+        pivot.position.set(xPos, 0, 0);
+
+        let color = 0x4f46e5;
+        if (i === 0) color = 0x10b981; // Base case n=1
+        if (withBreak && i === 3) color = 0xf59e0b; // k=4
+        if (withBreak && i >= 4) color = 0x64748b; // unreachable
+
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color }));
+        pivot.add(mesh);
+        scene.add(pivot);
+        dominoes.push({ pivot, angle: 0 });
+      }
+    }
+
+    function animateDominoes() {
+      requestAnimationFrame(animateDominoes);
+      if (simState === 'falling' || simState === 'broken') {
+        simTime += 0.055;
+        const limit = (simState === 'broken') ? 4 : DOMINO_COUNT;
+        for (let i = 0; i < limit; i++) {
+          const delay = i * 0.28;
+          if (simTime > delay) {
+            const targetAngle = (i === limit - 1) ? -1.38 : -1.18;
+            dominoes[i].angle += (targetAngle - dominoes[i].angle) * 0.16;
+            dominoes[i].pivot.rotation.z = dominoes[i].angle;
+          }
+        }
+      }
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    document.getElementById('btn-push-all').addEventListener('click', () => {
+      buildDominoes(false);
+      simState = 'falling';
+      simTime = 0;
+      statusEl.textContent = 'Running: n = 1 လဲသွားပြီး k → k+1 အားလုံး ဆက်တိုက်လဲနေပါသည်!';
+      statusEl.className = 'absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-emerald-300 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none';
+      explainEl.innerHTML = '<strong>Complete Induction:</strong> Base Case (n=1) ရော Inductive Step (k → k+1) ပါ မှန်ကန်သောကြောင့် Domino အားလုံး လဲကျသွားပါသည်။';
+    });
+
+    document.getElementById('btn-break-link').addEventListener('click', () => {
+      buildDominoes(true);
+      simState = 'broken';
+      simTime = 0;
+      statusEl.textContent = 'Broken Link: n = 1..4 သာလဲပြီး k = 5 မှစ၍ ဆက်မလဲတော့ပါ!';
+      statusEl.className = 'absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-amber-300 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none';
+      explainEl.innerHTML = '<strong>Broken Inductive Step:</strong> k = 4 နှင့် 5 ကြား အကွာအဝေး ဝေးသွားပါက (k → k+1 မမှန်ပါက) ကျန်အတုံးများ လဲမကျတော့ပါ။';
+    });
+
+    document.getElementById('btn-no-base').addEventListener('click', () => {
+      buildDominoes(false);
+      simState = 'idle';
+      simTime = 0;
+      statusEl.textContent = 'Skipped Base Case: n = 1 ကို မတွန်းလှဲသောကြောင့် တစ်တုံးမှ မလဲပါ!';
+      statusEl.className = 'absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-rose-300 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none';
+      explainEl.innerHTML = '<strong>Missing Base Case:</strong> အတုံးများ နီးကပ်စွာ စီထားသော်လည်း ပထမတုံး (n=1) ကို မတွန်းလှဲလျှင် ဘာမှဖြစ်မလာပါ။';
+    });
+
+    document.getElementById('btn-reset-domino').addEventListener('click', () => {
+      buildDominoes(false);
+      simState = 'idle';
+      simTime = 0;
+      statusEl.textContent = 'Ready: Domino 1 မှ 10 အထိ အဆင်သင့်ဖြစ်နေပါသည်';
+      statusEl.className = 'absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-emerald-300 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none';
+    });
+
+    window.addEventListener('load', initDomino3D);
+
+    // ==========================================
+    // 2. Gnomon Square Visual Proof (1+3+5+... = n^2)
+    // ==========================================
+    const gnomonSvg = document.getElementById('gnomon-svg');
+    const gnomonSlider = document.getElementById('gnomon-slider');
+    const gnomonNVal = document.getElementById('gnomon-n-val');
+    const gnomonCaption = document.getElementById('gnomon-caption');
+
+    function renderGnomon(n) {
+      n = parseInt(n, 10);
+      gnomonNVal.textContent = n;
+      const pad = 20;
+      const cell = (260 - pad * 2) / n;
+      let rects = '';
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const isOuter = (r === n - 1 || c === n - 1);
+          const fill = isOuter ? '#f59e0b' : '#4f46e5';
+          const stroke = '#ffffff';
+          rects += `<rect x="${pad + c * cell}" y="${pad + r * cell}" width="${cell - 1.5}" height="${cell - 1.5}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
+        }
+      }
+      gnomonSvg.innerHTML = rects;
+
+      const odds = [];
+      for (let i = 1; i <= n; i++) odds.push(2 * i - 1);
+      const lastOdd = 2 * n - 1;
+      const prevSq = (n - 1) * (n - 1);
+      gnomonCaption.textContent = n === 1
+        ? `1 = 1² = 1`
+        : `${odds.join(' + ')} = ${prevSq} + ${lastOdd} = ${n}² = ${n * n}`;
+    }
+
+    gnomonSlider.addEventListener('input', e => renderGnomon(e.target.value));
+    renderGnomon(4);
+
+    // ==========================================
+    // 3. Interactive Step-by-Step Proof Walkthrough
+    // ==========================================
+    let currentProofStep = 1;
+    const stepCounterEl = document.getElementById('step-counter');
+    document.getElementById('next-step-btn').addEventListener('click', () => {
+      currentProofStep = currentProofStep >= 3 ? 1 : currentProofStep + 1;
+      stepCounterEl.textContent = `${currentProofStep}/3`;
+      for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById(`proof-step-${i}`);
+        if (i <= currentProofStep) {
+          el.classList.remove('opacity-50', 'border-slate-200', 'bg-slate-50');
+          el.classList.add('border-2', 'border-indigo-500', 'bg-indigo-50/40');
+        } else {
+          el.classList.add('opacity-50', 'border-slate-200', 'bg-slate-50');
+          el.classList.remove('border-2', 'border-indigo-500', 'bg-indigo-50/40');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
