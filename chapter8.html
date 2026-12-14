@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Differentiation Rules — 3D &amp; Conceptual Article</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-left: 4px solid #4f46e5;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Pre-Ch.8</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Differentiation Rules (ဒစ်ဖရန်ရှေးရှင်း စည်းမျဉ်းများ)</h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
+        <a href="#sec-3d-slope" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">1. 3D Tangent Surface</a>
+        <a href="#sec-rules" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">2. Product &amp; Quotient</a>
+        <a href="#sec-trigo-diff" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">3. Trigo Derivatives</a>
+        <a href="#sec-chain" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 hover:text-indigo-700">4. Chain Rule Flow</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+    <!-- Hero Intro -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/30">G-12 Maths • Pages 29–30</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/30">3D Slope + Chain Flow</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+        Derivative ဆိုသည်မှာ ပြောင်းလဲနှုန်း (Rate of Change) နှင့် Slope ဖြစ်သည်
+      </h2>
+      <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-3xl">
+        ဖန်ရှင်တစ်ခုကို Differentiate လုပ်ခြင်း (<code class="bg-white/15 px-1.5 py-0.5 rounded">d/dx</code>) သည် ထိုမျဉ်းကွေး သို့မဟုတ် 3D မျက်နှာပြင်၏ အမှတ်တစ်ခုချင်းစီရှိ <strong>စောင်းနှုန်း (Slope / Tangent Plane)</strong> ကို ရှာဖွေခြင်း ဖြစ်ပါသည်။
+      </p>
+    </section>
+
+    <!-- Section 1: 3D Tangent Plane & 2D Secant->Tangent -->
+    <section id="sec-3d-slope" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 1 • 3D Surface &amp; Tangent Plane</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">3D မျက်နှာပြင်ပေါ်ရှိ Tangent Plane နှင့် Slope မြင်ကွင်း</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <div class="lg:col-span-2 relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 h-80 sm:h-96">
+          <div id="diff-3d" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Drag to Rotate 3D • Scroll to Zoom
+          </div>
+          <div class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur text-amber-300 text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            Amber Plane = Local Linear Tangent Approximation
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-4 text-xs">
+          <div class="space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">အမှတ် (x₀, y₀) ကို ရွှေ့ကြည့်ပါ</h4>
+            <label class="block">
+              <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                <span>x₀:</span>
+                <span id="dx0-val" class="text-indigo-600 font-mono">1.0</span>
+              </div>
+              <input id="dx0" type="range" min="-1.5" max="1.5" step="0.25" value="1.0" class="w-full accent-indigo-600" />
+            </label>
+            <label class="block">
+              <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                <span>y₀:</span>
+                <span id="dy0-val" class="text-emerald-600 font-mono">0.5</span>
+              </div>
+              <input id="dy0" type="range" min="-1.5" max="1.5" step="0.25" value="0.5" class="w-full accent-emerald-600" />
+            </label>
+          </div>
+
+          <div id="diff-3d-readout" class="bg-white border border-slate-200 rounded-xl p-3 font-mono space-y-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Basic, Product & Quotient Rules -->
+    <section id="sec-rules" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 2 • Page 29</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Power, Product နှင့် Quotient Rules (မြန်မာလို အလွယ်မှတ်နည်း)</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="formula-box p-4 rounded-xl space-y-1.5">
+          <div class="font-bold text-indigo-950">Power &amp; Constant Rules</div>
+          <div class="font-mono font-bold text-indigo-700">d/dx (xⁿ) = n xⁿ⁻¹</div>
+          <div class="text-xs text-slate-600">“ထပ်ညွှန်းကို ရှေ့ပို့၊ ထပ်ညွှန်းအနုတ် တစ်” | Constant ကိုရှိတ်ရင် <code class="font-mono">0</code></div>
+        </div>
+
+        <div class="formula-box p-4 rounded-xl space-y-1.5">
+          <div class="font-bold text-indigo-950">Product Rule (မြှောက်လဒ်)</div>
+          <div class="font-mono font-bold text-indigo-700">d/dx [f(x)·g(x)] = f(x)g’(x) + g(x)f’(x)</div>
+          <div class="text-xs text-slate-600">“ရှေ့ထား နောက်ရှိတ် + နောက်ထား ရှေ့ရှိတ်”</div>
+        </div>
+
+        <div class="md:col-span-2 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+          <div class="font-bold text-emerald-950">Quotient Rule (စားလဒ်)</div>
+          <div class="font-mono font-bold text-emerald-800">d/dx [f(x) / g(x)] = [ g(x)f’(x) - f(x)g’(x) ] / [g(x)]²</div>
+          <div class="text-xs text-slate-700">“ပိုင်းခြေကို နှစ်ထပ်တင်၊ ပိုင်းခြေကို ဒီအတိုင်းထား ပိုင်းဝေကို ရှိတ် အနုတ် (-) ပိုင်းဝေကို ဒီအတိုင်းထား ပိုင်းခြေကို ရှိတ်”</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Trigo Derivatives Table & Errata -->
+    <section id="sec-trigo-diff" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 3 • Page 29</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Trigonometric Derivatives (အမှန်ပြင်ဆင်ပြီး ဇယား)</h3>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs sm:text-sm font-mono">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">d/dx (sin u) = <strong class="text-indigo-700">cos u · du/dx</strong></div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">d/dx (cos u) = <strong class="text-rose-600">-sin u · du/dx</strong></div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">d/dx (tan u) = <strong class="text-indigo-700">sec² u · du/dx</strong></div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">d/dx (cot u) = <strong class="text-rose-600">-csc² u · du/dx</strong></div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">d/dx (sec u) = <strong class="text-indigo-700">sec u tan u · du/dx</strong></div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">d/dx (csc u) = <strong class="text-rose-600">-csc u cot u · du/dx</strong></div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950">
+        <strong>PDF Page 29 အမှားပြင်ဆင်ချက်:</strong> စာအုပ်ဇယား rows 3–6 တွင် <code class="font-mono">sec²x u du/dx</code> ဟု <code class="font-mono">x</code> အပိုပါနေပါသည်။ အမှန်မှာ <code class="font-mono font-bold">sec²u · du/dx</code> စသည်ဖြင့် <code class="font-mono">x</code> မပါရပါ။ (မှတ်နည်း: “c” နဲ့စတဲ့ cos, cot, csc တွေကို ရှိတ်ရင် အနုတ် (-) ထွက်သည်)
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive Chain Rule Flow -->
+    <section id="sec-chain" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Concept 4 • Page 30 Note</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-0.5">Chain Rule (“x တစ်လုံးတည်းမဟုတ်လျှင် ဆက်ရှိတ်”)</h3>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-ch="0" class="chain-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">y = (3x + 2)⁵</button>
+        <button type="button" data-ch="1" class="chain-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">y = sin(4x²)</button>
+        <button type="button" data-ch="2" class="chain-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">y = tan(5x - 1)</button>
+      </div>
+
+      <div id="chain-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4 items-center text-xs sm:text-sm"></div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 3D Tangent Plane on Paraboloid (Three.js)
+    // ==========================================
+    const diffContainer = document.getElementById('diff-3d');
+    const diffReadout = document.getElementById('diff-3d-readout');
+    let scene, camera, renderer, tangentGroup;
+    let camTheta = 0.75, camPhi = 1.05, camRadius = 7.5;
+    let isDragging = false, prevX = 0, prevY = 0;
+
+    function initDiff3D() {
+      if (typeof THREE === 'undefined') return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x020617);
+
+      const w = diffContainer.clientWidth || 520;
+      const h = diffContainer.clientHeight || 360;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      updateCam();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      diffContainer.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.85);
+      dl.position.set(5, 10, 7);
+      scene.add(dl);
+
+      // Paraboloid z = 0.35 * (x^2 + y^2)
+      const segs = 24;
+      const surfGeo = new THREE.PlaneGeometry(4, 4, segs, segs);
+      surfGeo.rotateX(-Math.PI / 2);
+      const pos = surfGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        pos.setY(i, 0.35 * (x * x + z * z));
+      }
+      surfGeo.computeVertexNormals();
+      const surfMesh = new THREE.Mesh(
+        surfGeo,
+        new THREE.MeshStandardMaterial({ color: 0x4f46e5, wireframe: true, transparent: true, opacity: 0.65 })
+      );
+      scene.add(surfMesh);
+
+      tangentGroup = new THREE.Group();
+      scene.add(tangentGroup);
+
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        camTheta -= (e.clientX - prevX) * 0.008;
+        camPhi = Math.max(0.25, Math.min(2.6, camPhi - (e.clientY - prevY) * 0.008));
+        prevX = e.clientX; prevY = e.clientY;
+        updateCam();
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        camRadius = Math.max(4.5, Math.min(14, camRadius + e.deltaY * 0.006));
+        updateCam();
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const nw = diffContainer.clientWidth;
+        const nh = diffContainer.clientHeight;
+        if (nw > 0 && nh > 0 && renderer) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      updateTangent();
+      animate();
+    }
+
+    function updateCam() {
+      if (!camera) return;
+      camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.position.y = camRadius * Math.cos(camPhi);
+      camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.lookAt(0, 0.8, 0);
+    }
+
+    function updateTangent() {
+      const x0 = parseFloat(document.getElementById('dx0').value);
+      const y0 = parseFloat(document.getElementById('dy0').value);
+      document.getElementById('dx0-val').textContent = x0.toFixed(2);
+      document.getElementById('dy0-val').textContent = y0.toFixed(2);
+
+      const z0 = 0.35 * (x0 * x0 + y0 * y0);
+      const dzdx = 0.7 * x0;
+      const dzdy = 0.7 * y0;
+
+      if (tangentGroup) {
+        while (tangentGroup.children.length > 0) tangentGroup.remove(tangentGroup.children[0]);
+
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 16, 16),
+          new THREE.MeshStandardMaterial({ color: 0xf43f5e })
+        );
+        dot.position.set(x0, z0, y0);
+        tangentGroup.add(dot);
+
+        // Tangent plane aligned with normal (-dzdx, 1, -dzdy)
+        const normal = new THREE.Vector3(-dzdx, 1, -dzdy).normalize();
+        const plane = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.8, 1.8),
+          new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+        );
+        plane.position.set(x0, z0, y0);
+        plane.lookAt(x0 + normal.x, z0 + normal.y, y0 + normal.z);
+        tangentGroup.add(plane);
+      }
+
+      diffReadout.innerHTML = `
+        <div>Surface: z = 0.35(x² + y²)</div>
+        <div>Point z₀ = <strong class="text-indigo-700">${z0.toFixed(2)}</strong></div>
+        <div>Slope ∂z/∂x = <strong class="text-emerald-700">${dzdx.toFixed(2)}</strong></div>
+        <div>Slope ∂z/∂y = <strong class="text-amber-700">${dzdy.toFixed(2)}</strong></div>
+      `;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    document.getElementById('dx0').addEventListener('input', updateTangent);
+    document.getElementById('dy0').addEventListener('input', updateTangent);
+    window.addEventListener('load', initDiff3D);
+
+    // ==========================================
+    // 2. Chain Rule Interactive Flow
+    // ==========================================
+    const CHAINS = [
+      {
+        outer: 'ထပ်ညွှန်း 5 ကိုရှိတ်: 5(3x + 2)⁴',
+        inner: 'အောက်ခြေ (3x + 2) ကိုဆက်ရှိတ်: 3',
+        result: 'dy/dx = 5(3x + 2)⁴ · 3 = 15(3x + 2)⁴'
+      },
+      {
+        outer: 'sin ကိုရှိတ်: cos(4x²)',
+        inner: 'နောက်က (4x²) ကိုဆက်ရှိတ်: 8x',
+        result: 'dy/dx = cos(4x²) · 8x = 8x cos(4x²)'
+      },
+      {
+        outer: 'tan ကိုရှိတ်: sec²(5x - 1)',
+        inner: 'နောက်က (5x - 1) ကိုဆက်ရှိတ်: 5',
+        result: 'dy/dx = 5 sec²(5x - 1)'
+      }
+    ];
+
+    function renderChain(idx) {
+      const c = CHAINS[idx];
+      document.getElementById('chain-box').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-white border border-indigo-200">
+          <div class="text-[11px] font-bold text-indigo-600 uppercase mb-1">Step 1: Outer Derivative</div>
+          <div class="font-mono text-slate-800">${c.outer}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white border border-emerald-200">
+          <div class="text-[11px] font-bold text-emerald-600 uppercase mb-1">Step 2: Inner Derivative</div>
+          <div class="font-mono text-slate-800">${c.inner}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-600 text-white">
+          <div class="text-[11px] font-bold text-indigo-200 uppercase mb-1">Final Result (မြှောက်)</div>
+          <div class="font-mono font-bold">${c.result}</div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.chain-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chain-btn').forEach(b => {
+          b.className = 'chain-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
+        });
+        btn.className = 'chain-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+        renderChain(parseInt(btn.getAttribute('data-ch'), 10));
+      });
+    });
+    renderChain(0);
+  </script>
+</body>
+</html>
